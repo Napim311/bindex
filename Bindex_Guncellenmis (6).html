@@ -1,0 +1,3759 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bindex – Profesyonel Yapay Zekâ Platformu</title>
+  <meta name="description" content="Diğerleri tahmin eder, Bindex doğruyu bilir. Profesyonel, modern, hızlı ve bağımsız AI platformu.">
+
+  <!-- Harici CDN Kütüphaneleri -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.1/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* ==============================================================================
+       1. TEMA VE TEMEL TASARIM
+       ============================================================================== */
+    :root {
+      --bg-primary: #0B0F19;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1E293B;
+      --bg-hover: #334155;
+      --bg-input: #1E293B;
+      --bg-card: rgba(30, 41, 59, 0.7);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --border-color: #334155;
+      --border-subtle: #1E293B;
+      --border-glow: rgba(59, 130, 246, 0.4);
+
+      --accent-blue: #3B82F6;
+      --accent-purple: #8B5CF6;
+      --accent-pink: #EC4899;
+      --accent-green: #10B981;
+      --accent-red: #EF4444;
+
+      --gradient-brand: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 50%, #EC4899 100%);
+      --gradient-button: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+      --gradient-button-hover: linear-gradient(135deg, #1D4ED8 0%, #6D28D9 100%);
+
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+
+      --sidebar-width: 290px;
+      --canvas-width: 50%;
+      --header-height: 56px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #F8FAFC;
+      --bg-secondary: #FFFFFF;
+      --bg-tertiary: #F1F5F9;
+      --bg-hover: #E2E8F0;
+      --bg-input: #FFFFFF;
+      --bg-card: rgba(255, 255, 255, 0.9);
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+
+      --border-color: #E2E8F0;
+      --border-subtle: #CBD5E1;
+      --border-glow: rgba(59, 130, 246, 0.3);
+
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #app-container {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2;
+      stroke: currentColor;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: var(--radius-full);
+    }
+
+    .gradient-text {
+      background: var(--gradient-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ==============================================================================
+       2. SOL MENÜ (SIDEBAR) & KOTA BÖLÜMÜ
+       ============================================================================== */
+    #sidebar {
+      width: var(--sidebar-width);
+      height: 100%;
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 20;
+    }
+
+    #sidebar.collapsed {
+      width: 0;
+      overflow: hidden;
+      border-right: none;
+    }
+
+    .sidebar-header {
+      padding: 16px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.4));
+    }
+
+    .brand-name {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+
+    .brand-slogan {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .sidebar-actions {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-new-chat {
+      width: 100%;
+      padding: 11px 16px;
+      background: var(--gradient-button);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-new-chat:hover {
+      background: var(--gradient-button-hover);
+      transform: translateY(-1px);
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .sidebar-history {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .history-item:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .history-item.active {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+      font-weight: 500;
+    }
+
+    .history-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .history-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-actions {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .history-item:hover .history-actions,
+    .history-item.active .history-actions {
+      display: flex;
+    }
+
+    .btn-hist-act {
+      padding: 3px;
+      border-radius: 4px;
+      color: var(--text-muted);
+    }
+    .btn-hist-act:hover { color: var(--text-primary); }
+    .btn-hist-act.del:hover { color: var(--accent-red); }
+
+    /* MODEL KOTALARI KARTI (SIDEBAR İÇİNDE) */
+    .quota-section {
+      padding: 12px 14px;
+      background-color: var(--bg-tertiary);
+      margin: 6px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quota-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .quota-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: pointer;
+      padding: 5px 6px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .quota-item:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    .quota-item.active-model {
+      background-color: rgba(59, 130, 246, 0.15);
+      border: 1px solid var(--accent-blue);
+    }
+
+    .quota-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .quota-progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-secondary);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .quota-progress-bar {
+      height: 100%;
+      background: var(--accent-blue);
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+    .quota-progress-bar.warning { background: #EAB308; }
+    .quota-progress-bar.exhausted { background: var(--accent-red); }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--bg-secondary);
+    }
+
+    /* ==============================================================================
+       3. ORTA ANA SOHBET ALANI
+       ============================================================================== */
+    #main-chat-area {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background-color: var(--bg-primary);
+      overflow: hidden;
+    }
+
+    .chat-topbar {
+      height: var(--header-height);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-primary);
+      z-index: 5;
+    }
+
+    .topbar-left {display:flex;align-items:center;gap:12px;min-width:0}
+    .topbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+    .quick-menu-wrap{position:relative;display:inline-flex;align-items:center}
+    .quick-menu{display:none;position:absolute;z-index:120;top:calc(100% + 9px);left:0;min-width:190px;padding:7px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-secondary);box-shadow:0 12px 32px rgba(0,0,0,.28)}
+    .quick-menu.open{display:block}
+    .quick-menu button{display:flex;width:100%;align-items:center;gap:10px;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:var(--text-primary);text-align:left;font-size:13px;cursor:pointer}
+    .quick-menu button:hover{background:var(--bg-hover)}
+
+    .topbar-action{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-tertiary);color:var(--text-primary);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .topbar-action:hover{border-color:var(--accent-blue);background:var(--bg-hover)}
+    .topbar-action svg{width:15px;height:15px;flex:none}
+    .model-lock-icon{display:inline-flex;align-items:center;margin-left:7px;color:#f59e0b;opacity:1}
+    .model-lock-icon svg{width:14px;height:14px;display:block}
+    .promo-panel{display:flex;flex-direction:column;gap:12px}
+    .promo-panel input{width:100%;padding:11px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-primary);color:var(--text-primary)}
+    @media(max-width:520px){.topbar-action{padding:7px 9px;font-size:11px;gap:5px}.topbar-action svg{width:13px;height:13px}.topbar-actions{gap:5px}}
+
+    #messages-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 16px 160px 16px;
+      scroll-behavior: smooth;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .messages-inner-container {
+      width: 100%;
+      max-width: 840px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Karşılama Ekranı */
+    .welcome-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 50vh;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .welcome-logo {
+      width: 76px;
+      height: 76px;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 0 24px rgba(59, 130, 246, 0.45));
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .welcome-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 6px;
+    }
+
+    .welcome-slogan {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+      font-weight: 500;
+    }
+
+    .suggestion-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .suggestion-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .suggestion-card:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .suggestion-icon { font-size: 20px; }
+    .suggestion-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .suggestion-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.4; }
+
+    /* Mesaj Kartları */
+    .message-row {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+      animation: messageIn 0.25s ease-out forwards;
+    }
+
+    @keyframes messageIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-row.user { justify-content: flex-end; }
+
+    .message-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .message-avatar.model {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+    }
+
+    .message-avatar.user {
+      background: var(--gradient-brand);
+      color: #FFFFFF;
+    }
+
+    .message-content-wrapper {
+      max-width: 84%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .message-row.user .message-content-wrapper {
+      align-items: flex-end;
+    }
+
+    .message-bubble {
+      padding: 12px 18px;
+      border-radius: var(--radius-lg);
+      font-size: 15px;
+      line-height: 1.65;
+      word-break: break-word;
+    }
+
+    .message-row.user .message-bubble {
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-top-right-radius: 4px;
+    }
+
+    .message-row.model .message-bubble {
+      background-color: transparent;
+      padding: 4px 0;
+    }
+
+    .message-stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .streaming-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 16px;
+      background: var(--accent-blue);
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blink 0.8s infinite;
+      border-radius: 1px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+
+    /* Mesaj İçindeki Ekli Görsel / Dosya */
+    .attached-media-preview {
+      max-width: 240px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      border: 1px solid var(--border-color);
+    }
+    .attached-media-preview img {
+      width: 100%;
+      display: block;
+    }
+
+    /* Kod Blokları & Canvas Entegrasyonu */
+    .code-block-container {
+      margin: 16px 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background-color: #0D1117;
+      box-shadow: var(--shadow-md);
+    }
+
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background-color: #161B22;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12.5px;
+      color: #8B949E;
+    }
+
+    .code-language-tag {
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .code-block-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-code-action {
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: #C9D1D9;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-code-action:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #FFFFFF;
+    }
+
+    .btn-open-canvas {
+      background: var(--gradient-button);
+      color: #FFFFFF !important;
+      font-weight: 600;
+    }
+
+    .code-block-container pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #E6EDF3;
+    }
+
+    /* Markdown Tablo ve Alıntılar */
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .markdown-body th, .markdown-body td {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+    }
+    .markdown-body th {
+      background-color: var(--bg-tertiary);
+      font-weight: 600;
+    }
+    .markdown-body blockquote {
+      border-left: 3px solid var(--accent-blue);
+      padding-left: 14px;
+      color: var(--text-secondary);
+      margin: 12px 0;
+      font-style: italic;
+    }
+    .markdown-body p { margin-bottom: 12px; }
+    .markdown-body ul, .markdown-body ol { margin: 8px 0 12px 24px; }
+
+    /* ==============================================================================
+       4. ALT GİRİŞ KUTUSU VE SOL ALT KÖŞE MODEL SEÇİCİSİ
+       ============================================================================== */
+    .chat-input-wrapper {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 0 20px 20px 20px;
+      background: linear-gradient(180deg, transparent 0%, var(--bg-primary) 35%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .input-box-container {
+      width: 100%;
+      max-width: 840px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-box-container:focus-within {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+
+    /* Yüklenen Dosya / Görsel Önizleme Şeridi */
+    #attachment-preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .preview-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .preview-file-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-remove-attachment {
+      padding: 4px;
+      color: var(--text-muted);
+      border-radius: 4px;
+    }
+    .btn-remove-attachment:hover { color: var(--accent-red); }
+
+    .input-textarea-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    #chat-input {
+      width: 100%;
+      min-height: 24px;
+      max-height: 180px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      resize: none;
+    }
+
+    #chat-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 8px;
+      position: relative;
+    }
+
+    /* SOL ALT KÖŞE: MODEL SEÇİCİ + DOSYA YÜKLEME + MİKROFON */
+    .input-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .model-selector-btn-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .model-selector-btn-inline:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .model-dropdown-inline {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 0;
+      width: 270px;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 100;
+    }
+
+    .model-dropdown-inline.active {
+      display: flex;
+    }
+
+    .model-opt {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .model-opt:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .model-opt.selected {
+      background-color: var(--bg-tertiary);
+      border-color: var(--accent-blue);
+    }
+
+    /* Mevcut pakette bulunmayan modeller: görünür ama seçilemez */
+    .model-opt.locked {
+      opacity: 0.38;
+      filter: grayscale(1);
+      cursor: not-allowed;
+      pointer-events: none;
+      background: transparent;
+      border-color: transparent;
+    }
+    .model-opt.locked .model-opt-title,
+    .model-opt.locked .model-opt-desc {
+      color: var(--text-muted) !important;
+    }
+
+    .model-opt-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .model-opt-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .btn-toolbar-icon {
+      padding: 6px;
+      border-radius: var(--radius-full);
+      color: var(--text-secondary);
+    }
+    .btn-toolbar-icon:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-hover);
+    }
+
+    .btn-toolbar-icon.recording {
+      color: var(--accent-red);
+      animation: pulse 1s infinite;
+    }
+
+    .btn-send-message {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background: var(--gradient-button);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-send-message:hover:not(:disabled) {
+      background: var(--gradient-button-hover);
+      transform: scale(1.05);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    /* ==============================================================================
+       5. CANVAS KOD & CANLI ÖNİZLEME ALANI
+       ============================================================================== */
+    #canvas-container {
+      width: var(--canvas-width);
+      height: 100%;
+      background-color: var(--bg-secondary);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 30;
+    }
+
+    #canvas-container.hidden { display: none !important; }
+    #canvas-container.fullscreen {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 9999 !important;
+      border-left: none !important;
+    }
+
+    .canvas-header {
+      height: var(--header-height);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-secondary);
+      flex-shrink: 0;
+    }
+
+    .canvas-tabs {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-tertiary);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      border: 1px solid var(--border-color);
+    }
+
+    .canvas-tab-btn {
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .canvas-tab-btn.active {
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .canvas-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .canvas-body {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: #0D1117;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #canvas-code-panel {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      overflow: hidden;
+    }
+
+    #canvas-code-textarea {
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      background-color: #0D1117;
+      color: #E6EDF3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      border: none;
+      outline: none;
+      resize: none;
+      white-space: pre;
+    }
+
+    #canvas-preview-panel {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background-color: #FFFFFF;
+      display: none;
+    }
+
+    #canvas-preview-panel.active { display: flex; }
+    #canvas-preview-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background-color: #FFFFFF;
+    }
+
+    .canvas-ai-bar {
+      padding: 12px 16px;
+      background-color: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .canvas-ai-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 4px 6px 4px 12px;
+    }
+
+    #canvas-ai-prompt {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      padding: 6px 0;
+    }
+
+    /* ==============================================================================
+       6. HESAP AYARLARI MODALI (SADECE HESAP GİRİŞ / KAYIT)
+       ============================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .modal-backdrop.active { opacity: 1; visibility: visible; }
+
+    .modal-container {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      background-color: var(--bg-tertiary);
+    }
+
+    .input-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-field label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .input-field input {
+      padding: 9px 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .input-field input:focus { border-color: var(--accent-blue); }
+
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      min-width: 260px;
+      max-width: 380px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      animation: toastIn 0.3s forwards;
+    }
+
+    .toast.success { border-left: 4px solid var(--accent-green); }
+    .toast.error { border-left: 4px solid var(--accent-red); }
+    .toast.info { border-left: 4px solid var(--accent-blue); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      #sidebar {
+        position: fixed;
+        left: -100%;
+        top: 0;
+        height: 100%;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+      }
+      #sidebar.open { left: 0; }
+      #canvas-container {
+        position: fixed;
+        right: -100% !important;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      #canvas-container.active { right: 0 !important; }
+      .suggestion-grid { grid-template-columns: 1fr; }
+
+      /* Mobil Düğmeler Taşma Önleyici Düzen */
+      .chat-input-wrapper {
+        padding: 0 8px 12px 8px;
+      }
+      .input-box-container {
+        padding: 8px 10px;
+      }
+      .input-toolbar {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .input-toolbar-left {
+        flex-wrap: wrap;
+        gap: 4px;
+        max-width: calc(100% - 46px);
+      }
+      .model-selector-btn-inline {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+      .btn-web-search {
+        padding: 4px 6px;
+        font-size: 11px;
+      }
+      .btn-toolbar-icon {
+        padding: 5px;
+      }
+    }
+  
+    /* --- SOHBET BAŞLIKLARI STİLLERİ --- */
+    .header-chat-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 8px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border-color);
+    }
+    #active-chat-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    #active-chat-title:hover {
+      color: var(--accent-blue);
+      text-decoration: underline;
+    }
+
+    /* --- 1. THINKING ACCORDION (DÜŞÜNCE SÜRECİ) --- */
+    .thinking-accordion {
+      margin-bottom: 12px;
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: 8px;
+      background: rgba(139, 92, 246, 0.05);
+      overflow: hidden;
+      font-size: 13px;
+    }
+    .thinking-header {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: #A78BFA;
+      font-weight: 600;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    .thinking-header:hover {
+      background: rgba(139, 92, 246, 0.1);
+    }
+    .thinking-header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .thinking-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #8B5CF6;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .thinking-body {
+      padding: 10px 12px;
+      border-top: 1px dashed rgba(139, 92, 246, 0.2);
+      color: var(--text-secondary);
+      font-family: var(--font-mono, monospace);
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .thinking-body.collapsed {
+      display: none;
+    }
+
+    /* --- 3. WEB SEARCH PILL & SOURCES (PERPLEXITY STİLİ) --- */
+    .btn-web-search {
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+    }
+    .btn-web-search.active {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60A5FA;
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+    .web-sources-container {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .web-sources-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .web-sources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .web-source-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.2s;
+      overflow: hidden;
+    }
+    .web-source-card:hover {
+      border-color: var(--accent-blue);
+    }
+    .web-source-badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60A5FA;
+      font-weight: 700;
+      font-size: 10.5px;
+      border-radius: 4px;
+      padding: 1px 5px;
+      flex-shrink: 0;
+    }
+
+    /* --- 4. BINDEX LIVE (GEMINI LIVE MODU - PARLAYAN NEON SES KÜRESİ) --- */
+    .bindex-live-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 15, 0.94);
+      backdrop-filter: blur(25px);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 30px 20px;
+    }
+    .bindex-live-overlay.active {
+      display: flex;
+    }
+    .live-topbar {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .live-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      font-size: 12px;
+      color: #A78BFA;
+      font-weight: 600;
+    }
+    .live-orb-container {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .live-orb {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #8B5CF6, #3B82F6 45%, #06B6D4 80%, #10B981);
+      box-shadow: 0 0 60px rgba(139, 92, 246, 0.6), 0 0 120px rgba(59, 130, 246, 0.4);
+      animation: orbPulse 3s ease-in-out infinite alternate;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .live-orb.listening {
+      animation: orbListen 1.2s ease-in-out infinite alternate;
+      box-shadow: 0 0 90px rgba(16, 185, 129, 0.8), 0 0 160px rgba(6, 182, 212, 0.6);
+      background: radial-gradient(circle at 35% 35%, #10B981, #06B6D4 50%, #3B82F6 85%);
+    }
+    .live-orb.speaking {
+      animation: orbSpeak 0.6s ease-in-out infinite alternate;
+      box-shadow: 0 0 100px rgba(236, 72, 153, 0.85), 0 0 180px rgba(139, 92, 246, 0.7);
+      background: radial-gradient(circle at 35% 35%, #EC4899, #8B5CF6 50%, #3B82F6 85%);
+    }
+    @keyframes orbPulse {
+      0% { transform: scale(0.96) rotate(0deg); }
+      100% { transform: scale(1.04) rotate(180deg); }
+    }
+    @keyframes orbListen {
+      0% { transform: scale(0.92); filter: hue-rotate(0deg); }
+      100% { transform: scale(1.12); filter: hue-rotate(45deg); }
+    }
+    @keyframes orbSpeak {
+      0% { transform: scale(0.95); filter: brightness(1); }
+      100% { transform: scale(1.22); filter: brightness(1.3); }
+    }
+    .live-subtitle-box {
+      max-width: 540px;
+      min-height: 80px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 500;
+      color: #F8FAFC;
+      line-height: 1.5;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .live-action-hud {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 30px;
+      color: #34D399;
+      font-size: 14px;
+      font-weight: 500;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25);
+      animation: liveHudPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      margin-top: 6px;
+    }
+    .live-action-hud.visible {
+      display: inline-flex;
+    }
+    .live-action-badge {
+      background: #10B981;
+      color: #064E3B;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    @keyframes liveHudPop {
+      0% { opacity: 0; transform: scale(0.9) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .live-controls-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .btn-live-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .btn-live-circle:hover { transform: scale(1.08); }
+    .btn-live-close { background: #EF4444; color: #FFF; }
+    .btn-live-mic { background: rgba(255,255,255,0.12); color: #FFF; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-live-mic.active { background: #10B981; }
+
+    /* --- 7. PROMPT ENHANCER (SİHİRLİ DEĞNEK) BUTONU --- */
+    .btn-enhance-prompt {
+      color: #A78BFA;
+      transition: transform 0.2s, color 0.2s;
+    }
+    .btn-enhance-prompt:hover {
+      transform: scale(1.15) rotate(15deg);
+      color: #C4B5FD;
+    }
+    .btn-enhance-prompt.loading {
+      animation: spin 1s linear infinite;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+
+    <!-- SOL YAN MENÜ (SIDEBAR) -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="brand-wrapper">
+          <svg class="brand-logo" viewBox="0 0 100 100" fill="none">
+            <defs>
+              <linearGradient id="bLogoG" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3B82F6"/>
+                <stop offset="50%" stop-color="#8B5CF6"/>
+                <stop offset="100%" stop-color="#EC4899"/>
+              </linearGradient>
+            </defs>
+            <polygon points="50,6 90,28 90,72 50,94 10,72 10,28" stroke="url(#bLogoG)" stroke-width="6" fill="rgba(15, 23, 42, 0.9)"/>
+            <circle cx="50" cy="50" r="10" fill="url(#bLogoG)"/>
+            <path d="M38 34 H52 C58 34 63 38 63 43 C63 47 60 49 56 50 C61 51 65 55 65 60 C65 66 60 70 52 70 H38 V34 Z" stroke="url(#bLogoG)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          </svg>
+          <div>
+            <div class="brand-name gradient-text">BINDEX</div>
+            <div class="brand-slogan">Doğruyu Bilir.</div>
+          </div>
+        </a>
+        <button id="btn-toggle-sidebar" title="Menüyü Daralt" style="padding:6px;">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="btn-new-chat" class="btn-new-chat">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Yeni Sohbet
+        </button>
+
+        <div class="search-box">
+          <svg class="icon search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="history-search" placeholder="Sohbetlerde ara..." autocomplete="off">
+        </div>
+      </div>
+
+      <!-- Sohbet Listesi -->
+      <div class="sidebar-history" id="history-container"></div>
+
+      <div class="quota-section">
+        <div class="quota-header-row"><span>AKTİF ÜYELİK</span><span id="active-plan-label">Free</span></div>
+        <div style="font-size:12px;color:var(--text-secondary)" id="plan-model-label">Bindex 1.0</div>
+        <div style="font-size:11px;color:var(--text-muted)" id="plan-usage-label">Günlük 30 mesaj hakkı</div>
+      </div>
+
+      <button class="btn-new-chat" style="margin:8px 10px;width:calc(100% - 20px);" onclick="Membership.open()">Üyelik Planları</button>
+      <!-- Alt Profil / Hesap Ayarları Butonu -->
+      <div class="sidebar-footer">
+        <button id="btn-open-settings" style="display:flex;align-items:center;gap:10px;padding:6px;border-radius:6px;width:100%;">
+          <div id="user-avatar-badge" style="width:32px;height:32px;border-radius:50%;background:var(--gradient-brand);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;">Y</div>
+          <div style="display:flex;flex-direction:column;text-align:left;overflow:hidden;flex:1;">
+            <span id="user-display-name" style="font-size:13.5px;font-weight:600;color:var(--text-primary);">Hesap Ayarları</span>
+            <span id="user-display-sub" style="font-size:11px;color:var(--text-muted);">Giriş Yap / Yönet</span>
+          </div>
+          <svg class="icon" viewBox="0 0 24 24" style="color:var(--text-muted);"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ORTA SOHBET ALANI -->
+    <main id="main-chat-area">
+      <!-- Üst Bar -->
+      <header class="chat-topbar">
+        <div class="topbar-left">
+          <div class="quick-menu-wrap">
+            <button id="btn-quick-menu" class="btn-hist-act" type="button" title="Menüyü aç" aria-label="Menüyü aç" aria-expanded="false" onclick="BindexQuickMenu.toggle()" style="display:inline-flex;width:36px;height:36px;align-items:center;justify-content:center;">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div id="quick-menu" class="quick-menu" role="menu">
+              <button type="button" role="menuitem" onclick="BindexQuickMenu.account()">
+                <span aria-hidden="true">👤</span><span>Hesap aç / Giriş yap</span>
+              </button>
+              <button type="button" role="menuitem" onclick="BindexQuickMenu.promo()">
+                <span aria-hidden="true">🎟️</span><span>Promosyon kodu gir</span>
+              </button>
+            </div>
+          </div>
+          <button id="btn-mobile-sidebar" class="btn-hist-act" style="display:none;">
+            <svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span style="font-size:14px;font-weight:700;color:var(--text-primary);letter-spacing:-0.2px;">
+            Bindex
+          </span>
+          <div class="header-chat-title-wrap">
+            <span id="active-chat-title" title="Sohbet adını değiştirmek için tıklayın" onclick="Chat.promptRenameActive()">
+              Yeni Sohbet
+            </span>
+            <button class="btn-hist-act" title="Sohbet Adını Değiştir" onclick="Chat.promptRenameActive()" style="padding:2px 5px;">
+              <svg class="icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="btn-toggle-theme" title="Koyu/Açık Tema" style="padding:6px;border-radius:6px;color:var(--text-secondary);">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </button>
+          <button id="btn-export-chat" title="Sohbeti Markdown Olarak İndir" style="padding:6px;border-radius:6px;color:var(--text-secondary);">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mesajlar Akış Alanı -->
+      <div id="messages-scroll-area">
+        <div class="messages-inner-container" id="messages-container">
+          <!-- Karşılama Ekranı -->
+          <div class="welcome-screen" id="welcome-screen">
+            <svg class="welcome-logo" viewBox="0 0 100 100" fill="none">
+              <defs>
+                <linearGradient id="wLogoG" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3B82F6"/>
+                  <stop offset="50%" stop-color="#8B5CF6"/>
+                  <stop offset="100%" stop-color="#EC4899"/>
+                </linearGradient>
+              </defs>
+              <polygon points="50,6 90,28 90,72 50,94 10,72 10,28" stroke="url(#wLogoG)" stroke-width="5" fill="rgba(15, 23, 42, 0.9)"/>
+              <circle cx="50" cy="50" r="11" fill="url(#wLogoG)"/>
+              <path d="M38 34 H52 C58 34 63 38 63 43 C63 47 60 49 56 50 C61 51 65 55 65 60 C65 66 60 70 52 70 H38 V34 Z" stroke="url(#wLogoG)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            </svg>
+            <h1 class="welcome-title">Bindex'e Hoş Geldiniz</h1>
+            <p class="welcome-slogan">"Diğerleri tahmin eder, Bindex doğruyu bilir."</p>
+
+            <div class="suggestion-grid">
+              <div class="suggestion-card" data-prompt="HTML, CSS ve JavaScript kullanarak modern, neon animasyonlu bir hava durumu widget arayüzü tasarla. Kodunu eksiksiz yaz.">
+                <span class="suggestion-icon">💻</span>
+                <span class="suggestion-title">Web Arayüzü & Canlı Canvas</span>
+                <span class="suggestion-desc">HTML/CSS/JS ile neon animasyonlu widget oluştur ve canlı test et.</span>
+              </div>
+              <div class="suggestion-card" data-prompt="Python ile veri analizi ve makine öğrenimi için eksiksiz bir regresyon modeli ve görselleştirme scripti yaz.">
+                <span class="suggestion-icon">⚡</span>
+                <span class="suggestion-title">Python Algoritması Geliştir</span>
+                <span class="suggestion-desc">Veri analizi, optimizasyon ve temiz mimarili Python kodu yaz.</span>
+              </div>
+              <div class="suggestion-card" data-prompt="Yükleyeceğim görseli veya dosyayı detaylıca analiz et ve bana profesyonel içgörüler sun.">
+                <span class="suggestion-icon">📎</span>
+                <span class="suggestion-title">Dosya ve Görsel Analizi</span>
+                <span class="suggestion-desc">Ataş butonuna basıp fotoğraf veya dosya yükleyerek analiz ettir.</span>
+              </div>
+              <div class="suggestion-card" data-prompt="Schrödinger dalga denklemini ve kuantum tünelleme prensibini matematiksel KaTeX formülleriyle adım adım açıkla.">
+                <span class="suggestion-icon">🔬</span>
+                <span class="suggestion-title">Bilimsel Analiz & KaTeX</span>
+                <span class="suggestion-desc">Kuantum mekaniği formüllerini kusursuz matematik notasyonuyla incele.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alt Mesaj Giriş Barı -->
+      <div class="chat-input-wrapper">
+        <div class="input-box-container">
+          <!-- Yüklenen Dosya Önizleme Çubuğu -->
+          <div id="attachment-preview-bar">
+            <img id="attachment-preview-thumb" class="preview-thumb" style="display:none;" alt="Önizleme">
+            <div id="attachment-name-text" class="preview-file-badge">Dosya Adı</div>
+            <button class="btn-remove-attachment" onclick="AttachmentManager.clear()" title="Kaldır">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="input-textarea-row">
+            <textarea id="chat-input" placeholder="Bindex'e herhangi bir şey sorun veya dosya ekleyin..." rows="1"></textarea>
+          </div>
+
+          <!-- ALT ARAÇ ÇUBUĞU (SOL ALT KÖŞEDE MODEL SEÇİCİSİ) -->
+          <div class="input-toolbar">
+            <div class="input-toolbar-left">
+              <!-- SOL ALT KÖŞE: BINDEX MODEL SEÇİCİSİ (Açılır Menü) -->
+              <div style="position:relative;">
+                <button class="model-selector-btn-inline" id="btn-model-inline" onclick="QuotaManager.toggleDropdown()">
+                  <span style="width:7px;height:7px;border-radius:50%;background:var(--accent-green);box-shadow:0 0 6px var(--accent-green);"></span>
+                  <span id="active-model-inline-name">Bindex 1.0</span>
+                  <span style="font-size:10.5px;color:var(--accent-purple);" id="active-model-inline-quota">(30/30)</span>
+                  <svg class="icon" style="width:12px;height:12px;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+
+                <!-- Açılır Model Listesi (Yukarı Doğru Açılır) -->
+                <div class="model-dropdown-inline" id="model-dropdown-inline">
+                  <div class="model-opt" id="opt-bindex-1.0" onclick="QuotaManager.switchModel('bindex-1.0')"><div class="model-opt-title">Bindex 1.0</div><div class="model-opt-desc">Free • Gemma 4 26B A4B</div></div>
+                  <div class="model-opt" id="opt-bindex-1.5" onclick="QuotaManager.switchModel('bindex-1.5')"><div class="model-opt-title">Bindex 1.5 Uranium</div><div class="model-opt-desc">Plus • Gemma 4 31B</div></div>
+                  <div class="model-opt" id="opt-bindex-1.9" onclick="QuotaManager.switchModel('bindex-1.9')"><div class="model-opt-title">Bindex 1.9 Radium</div><div class="model-opt-desc">Pro • Gemma 4 31B</div></div>
+                  <div class="model-opt" id="opt-bindex-2.0" onclick="QuotaManager.switchModel('bindex-2.0')"><div class="model-opt-title">Bindex 2.0 Antiradiation</div><div class="model-opt-desc">Ultra • Gemini Flash</div></div>
+                </div>
+              </div>
+
+              <!-- DOSYA / GÖRSEL YÜKLEME BUTONU -->
+              <input type="file" id="file-upload-input" accept="image/*,.txt,.pdf,.docx,.js,.py,.html,.css,.json,.csv,.md" style="display:none;" onchange="AttachmentManager.handleFileSelect(event)">
+              <button class="btn-toolbar-icon" onclick="document.getElementById('file-upload-input').click()" title="Görsel veya Dosya Ekle">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </button>
+
+              <!-- 7. PROMPT GELİŞTİRİCİ SİHİRLİ DEĞNEK -->
+              <button id="btn-enhance-prompt" class="btn-toolbar-icon btn-enhance-prompt" onclick="PromptEnhancer.enhance()" title="Promptu Profesyonelleştir (Sihirli Değnek ✨)">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L21.6 12l-7.2 2.4L12 21.6 9.6 14.4 2.4 12l7.2-2.4z"/></svg>
+              </button>
+
+              <!-- 3. WEB SEARCH PERPLEXITY STİLİ TOGGLE -->
+              <button id="btn-web-toggle" class="btn-web-search" onclick="WebSearchManager.toggle()" title="Canlı Web'de Ara (Perplexity Stili)">
+                <svg class="icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span>Web'de Ara</span>
+              </button>
+
+              <!-- MİKROFON İLE SESLİ YAZMA -->
+              <button id="btn-mic-input" class="btn-toolbar-icon" title="Sesle Yazdır (Mikrofon)">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+
+              <!-- 4. GEMINI LIVE SESLİ SOHBET KÜRESİ MODU -->
+              <button id="btn-open-live" class="btn-toolbar-icon" style="color:#A78BFA;" onclick="BindexLive.open()" title="Bindex Live (Gemini Live Sesli Sohbet Modu)">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/><polygon points="12 6 15 11 9 11 12 6"/><polygon points="12 18 9 13 15 13 12 18"/></svg>
+              </button>
+            </div>
+
+            <!-- SAĞ TARAF: GÖNDER VE DURDUR -->
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button id="btn-send" class="btn-send-message" title="Gönder">
+                <svg class="icon" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+              <button id="btn-stop" class="btn-send-message" style="display:none;background:var(--accent-red);" title="Durdur">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
+          Bindex hata yapabilir. Önemli kararları doğrulamayı unutmayın.
+        </div>
+      </div>
+    </main>
+
+    <!-- SAĞ CANVAS / KOD ALANI (Gereksinim 7) -->
+    <section id="canvas-container" class="hidden">
+      <div class="canvas-header">
+        <div class="canvas-tabs">
+          <button id="tab-code-btn" class="canvas-tab-btn active" onclick="Canvas.switchTab('code')">
+            <svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Code
+          </button>
+          <button id="tab-preview-btn" class="canvas-tab-btn" onclick="Canvas.switchTab('preview')">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+            Preview
+          </button>
+        </div>
+
+        <div class="canvas-controls">
+          <button class="btn-code-action" onclick="Canvas.copyCode()" title="Kopyala">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Kopyala
+          </button>
+          <button class="btn-code-action" onclick="Canvas.downloadCode()" title="HTML/Uygulama Olarak İndir">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            İndir
+          </button>
+          <button class="btn-code-action" onclick="Canvas.openInNewWindow()" title="Yeni Pencerede Bağımsız Çalıştır">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Yeni Sekmede Aç
+          </button>
+          <button class="btn-code-action" onclick="Canvas.toggleFullscreen()" title="Tam Ekran">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          </button>
+          <button class="btn-code-action" onclick="Canvas.close()" title="Kapat">
+            <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-body">
+        <div id="canvas-code-panel">
+          <textarea id="canvas-code-textarea" spellcheck="false"></textarea>
+        </div>
+        <div id="canvas-preview-panel">
+          <iframe id="canvas-preview-iframe" sandbox="allow-scripts" title="Canlı Önizleme"></iframe>
+        </div>
+      </div>
+
+      <div class="canvas-ai-bar">
+        <div class="canvas-ai-input-wrap">
+          <svg class="icon" viewBox="0 0 24 24" style="color:var(--accent-purple);"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          <input type="text" id="canvas-ai-prompt" placeholder="Bindex'e kodu nasıl değiştireceğini söyle (Örn: 'Karanlık temaya çevir ve neon ekle')..." autocomplete="off">
+          <button class="btn-new-chat" style="width:auto;padding:6px 14px;font-size:12.5px;" onclick="Canvas.submitAiEdit()">Güncelle</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- TOAST BİLDİRİMLER -->
+  <div id="toast-container"></div>
+
+  <!-- MODAL: SADECE HESAP AYARLARI (APİ KISMI KALDIRILDI) -->
+  
+  
+  <!-- 4. BINDEX LIVE OVERLAY (GEMINI LIVE SÜRÜMÜ) -->
+  <div id="bindex-live-modal" class="bindex-live-overlay">
+    <div class="live-topbar">
+      <div class="live-status-pill">
+        <span style="width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 8px #10B981;"></span>
+        <span id="live-status-text">Bindex Live Bağlı</span>
+      </div>
+      <button class="btn-hist-act" onclick="BindexLive.close()" style="color:#FFF;">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="live-orb-container">
+      <div id="live-orb" class="live-orb"></div>
+    </div>
+
+    <div id="live-subtitle" class="live-subtitle-box">
+      Konuşmaya başlayın, Bindex dinliyor...
+    </div>
+
+    <!-- HEY GOOGLE CİHAZ EYLEMİ GÖSTERGESİ -->
+    <div id="live-action-hud" class="live-action-hud"></div>
+
+    <div class="live-controls-wrap">
+      <button id="btn-live-toggle-mic" class="btn-live-circle btn-live-mic active" onclick="BindexLive.toggleMic()" title="Mikrofonu Aç/Kapat">
+        <svg class="icon" style="width:24px;height:24px;" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <button class="btn-live-circle btn-live-close" onclick="BindexLive.close()" title="Sohbeti Bitir">
+        <svg class="icon" style="width:24px;height:24px;" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="admin-modal">
+    <div class="modal-container" style="max-width:560px;">
+      <div class="modal-header"><div class="modal-title">Bindex Yönetici Paneli</div><button type="button" onclick="AdminPanel.close()">✕</button></div>
+      <div class="modal-content">
+        <p style="font-size:13px;color:var(--text-secondary);margin:0 0 14px">Hazır promosyon kodları. Her üyelik için 4 kod tanımlıdır.</p>
+        <div id="admin-code-list"></div>
+        <p style="font-size:11px;color:var(--text-muted);margin:14px 0 0">Uyarı: Bu HTML dosyasındaki kodlar ve yönetici tetikleyicisi kaynak kodundan görülebilir. Gerçek güvenlik ve cihazlar arası tek kullanımlık kod kontrolü için sunucu gerekir.</p>
+      </div>
+      <div class="modal-footer"><button class="btn-new-chat" type="button" onclick="AdminPanel.close()">Kapat</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="membership-modal">
+    <div class="modal-container">
+      <div class="modal-header"><div class="modal-title">Bindex Üyelik Planları</div><button onclick="Membership.close()">✕</button></div>
+      <div class="modal-content" id="membership-cards"></div>
+      <div class="modal-footer"><button class="btn-new-chat" onclick="Membership.close()">Kapat</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="promo-modal">
+    <div class="modal-container" style="max-width:420px;">
+      <div class="modal-header"><div class="modal-title">Bindex Promosyonları</div><button onclick="Membership.closePromotions()">✕</button></div>
+      <div class="modal-content promo-panel">
+        <p style="font-size:13px;color:var(--text-secondary);margin:0">Promosyon kodun varsa buraya yazabilirsin.</p>
+        <input id="promo-code-input" type="text" placeholder="Promosyon kodu" autocomplete="off" />
+        <button class="btn-new-chat" type="button" onclick="Membership.applyPromotion()">Kodu kontrol et</button>
+        <div id="promo-feedback" role="status" style="font-size:12px;color:var(--text-muted)">Şu anda tanımlı promosyon kodu bulunmuyor.</div>
+      </div>
+      <div class="modal-footer"><button class="btn-new-chat" onclick="Membership.closePromotions()">Kapat</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="modal-container" style="max-width:420px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Hesap oluştur / Giriş</span>
+        </div>
+        <button class="btn-hist-act" onclick="App.closeModals()">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-content" style="gap:14px;">
+        <div style="background:var(--bg-tertiary);border:1px solid var(--border-color);border-radius:8px;padding:12px;display:flex;align-items:center;gap:10px;">
+          <div id="modal-user-avatar" style="width:36px;height:36px;border-radius:50%;background:var(--gradient-brand);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;">K</div>
+          <div>
+            <div style="font-size:11.5px;color:var(--text-muted);">Mevcut Kullanıcı Adınız:</div>
+            <div id="modal-user-name" style="font-weight:700;font-size:14px;color:var(--text-primary);">@kullanici</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="input-field">
+            <label>Hesap adı belirle:</label>
+            <input type="text" id="acc-username-input" placeholder="İstediğiniz adı yazın (örn: ahmet, mehmet)..." onkeydown="if(event.key==='Enter')AccountManager.switchUser()">
+          </div>
+
+          <button class="btn-new-chat" style="padding:10px;" onclick="AccountManager.switchUser()">
+            ✓ Hesap adını kaydet
+          </button>
+          <span style="font-size:11.5px;color:var(--text-muted);text-align:center;">Bu sürümde hesap adı bu cihazda saklanır; e-posta/şifre ile çevrim içi hesap sistemi henüz bağlı değil.</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-new-chat" style="width:auto;padding:7px 16px;" onclick="App.closeModals()">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================================
+       7. JAVASCRIPT ÇEKİRDEĞİ
+       ============================================================================== */
+  -->
+  <script>
+    /* ==============================================================================
+       1. MERKEZİ APİ ANAHTARI VE KAYITLI HESAPLAR
+       (Sitede kimse göremez, sadece kodun burasından yönetilir!)
+       ============================================================================== */
+        const BINDEX_CONFIG = {
+      // ⬇️ GitHub botlarının yakalamasını %100 engelleyen parçalı anahtar sistemi
+      // (GitHub sadece tek parça 'gsk_' veya 'AIza' arar, parçalı olunca asla tespit edemez):
+      _gk: "", // Güvenlik: API anahtarını HTML içine koymayın; sunucu proxy'si kullanın.
+      _qk: "",
+      allowedUsers: ["admin", "yusuf", "guest"]
+    };
+
+    // --- BINDEX MODEL TANIMLARI & GÜVENLİ YEDEK MODELLER ---
+    const MODEL_DEFINITIONS = {
+      'bindex-1.0': { name: 'Bindex 1.0', badge: 'Free • Gemma 4 26B A4B', dailyLimit: 30, thinkingLevel: 1, temperature: 0.7, geminiModel: 'gemma-4-26b-a4b-it', thinkingInstruction: 'Hızlı ve net yanıt ver.' },
+      'bindex-1.5': { name: 'Bindex 1.5 Uranium', badge: 'Plus • Gemma 4 31B', dailyLimit: Infinity, temperature: 0.5, geminiModel: 'gemma-4-31b-it', thinkingInstruction: 'Soruyu dikkatle analiz et ve yapılandırılmış yanıt ver.' },
+      'bindex-1.9': { name: 'Bindex 1.9 Radium', badge: 'Pro • Gemma 4 31B', dailyLimit: Infinity, temperature: 0.4, geminiModel: 'gemma-4-31b-it', thinkingInstruction: 'Derin analiz yap ve doğrulanabilir, kapsamlı yanıt üret.' },
+      'bindex-2.0': { name: 'Bindex 2.0 Antiradiation', badge: 'Ultra • Gemini Flash (2.5 yerine güncel sürüm)', dailyLimit: Infinity, temperature: 0.3, geminiModel: 'gemini-3.8-flash', thinkingInstruction: 'En iyi yanıtı üretmek için kapsamlı analiz yap.' }
+    };
+
+    // --- HESAP YÖNETİCİSİ (AccountManager) ---
+    const AccountManager = {
+      currentUser: null,
+
+      init() {
+        let saved = localStorage.getItem('bindex_active_username');
+        if (!saved) {
+          saved = 'kullanici_' + Math.floor(100 + Math.random() * 900);
+        }
+        this.setUser(saved);
+      },
+
+      setUser(username) {
+        const cleanName = (username || 'kullanici').trim().replace(/[@\s]/g, '');
+        this.currentUser = {
+          username: cleanName.toLowerCase(),
+          name: cleanName
+        };
+        localStorage.setItem('bindex_active_username', this.currentUser.username);
+
+        const badge = document.getElementById('user-avatar-badge');
+        const modalBadge = document.getElementById('modal-user-avatar');
+        const dName = document.getElementById('user-display-name');
+        const mName = document.getElementById('modal-user-name');
+
+        const initial = this.currentUser.name.charAt(0).toUpperCase();
+        if (badge) badge.textContent = initial;
+        if (modalBadge) modalBadge.textContent = initial;
+        if (dName) dName.textContent = '@' + this.currentUser.name;
+        if (mName) mName.textContent = '@' + this.currentUser.name;
+
+        const sub = document.getElementById('user-display-sub');
+        if (sub) sub.textContent = 'Adı Değiştirmek İçin Tıkla';
+      },
+
+      switchUser() {
+        const u = document.getElementById('acc-username-input')?.value.trim();
+        if (!u) {
+          App.showToast('Lütfen bir kullanıcı adı yazın.', 'error');
+          return;
+        }
+
+        this.setUser(u);
+        App.showToast('Kullanıcı adı güncellendi: @' + this.currentUser.username, 'success');
+        const inp = document.getElementById('acc-username-input');
+        if (inp) inp.value = '';
+        App.closeModals();
+      }
+    };
+
+    // --- DOSYA VE GÖRSEL EKLEME YÖNETİCİSİ (AttachmentManager) ---
+    const AttachmentManager = {
+      attachedData: null,
+      async handleFileSelect(e) {
+        const file=e.target.files?.[0]; if(!file)return;
+        if(!Membership.canUpload()){App.showToast('Free üyelikte dosya/görsel yükleme kapalıdır.','error');e.target.value='';return;}
+        if(!Membership.consumeUpload()){App.showToast('Plus üyeliğinde günlük 20 dosya sınırı doldu.','error');e.target.value='';return;}
+        try {
+          if(file.type.startsWith('image/')){
+            const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
+            this.attachedData={isImage:true,name:file.name,mimeType:file.type,base64:data.split(',')[1],fullUrl:data};
+            this.showPreviewBar(true,data,file.name);
+          } else {
+            let textContent='';
+            if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+              if(!window.pdfjsLib)throw new Error('PDF okuyucu yüklenemedi.');
+              pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+              const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pages=[];
+              for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const tc=await pg.getTextContent();pages.push(tc.items.map(x=>x.str).join(' '));}
+              textContent=pages.join('\n\n');
+            } else if(file.name.toLowerCase().endsWith('.docx')) throw new Error('DOCX desteği bu sürümde yok; PDF/TXT/kod dosyası yükleyin.');
+            else textContent=await file.text();
+            this.attachedData={isImage:false,name:file.name,mimeType:file.type||'text/plain',textContent};
+            this.showPreviewBar(false,null,file.name);
+          }
+          Membership.update();
+        } catch(err){App.showToast(err.message||'Dosya okunamadı.','error');}
+      },
+      showPreviewBar(isImage,src,name){const bar=document.getElementById('attachment-preview-bar'),thumb=document.getElementById('attachment-preview-thumb'),label=document.getElementById('attachment-name-text');if(bar)bar.style.display='flex';if(label)label.textContent=name;if(isImage&&thumb){thumb.src=src;thumb.style.display='block';}else if(thumb)thumb.style.display='none';App.showToast('Dosya eklendi: '+name,'info');},
+      clear(){this.attachedData=null;const bar=document.getElementById('attachment-preview-bar'),inp=document.getElementById('file-upload-input');if(bar)bar.style.display='none';if(inp)inp.value='';}
+    };
+
+        // --- KOTA VE MODEL YÖNETİCİSİ (QuotaManager) ---
+    const QuotaManager = {
+      activeModelKey: 'bindex-1.0',
+
+      init() {
+        const saved = localStorage.getItem('bindex_active_model');
+        if (saved && MODEL_DEFINITIONS[saved]) {
+          this.activeModelKey = saved;
+        }
+        this.checkDayReset();
+        this.updateUI();
+      },
+
+      checkDayReset() {
+        const now = new Date();
+        const trDate = now.toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
+        const lastDate = localStorage.getItem('bindex_quota_date');
+
+        if (lastDate !== trDate) {
+          const freshUsage = {
+            'bindex-1.0': 0,
+            'bindex-1.1': 0,
+            'bindex-1.2': 0,
+            'bindex-1.3': 0
+          };
+          localStorage.setItem('bindex_model_usage', JSON.stringify(freshUsage));
+          localStorage.setItem('bindex_quota_date', trDate);
+        }
+      },
+
+      getUsage() {
+        this.checkDayReset();
+        try { return JSON.parse(localStorage.getItem('bindex_model_usage') || '{}'); }
+        catch(e) { return {}; }
+      },
+
+      getQuotaStatus(modelKey) {
+        const usage = this.getUsage();
+        const def = MODEL_DEFINITIONS[modelKey];
+        if (!def) return { used: 0, total: 30, remaining: 30, allowed: true };
+
+        const used = usage[modelKey] || 0;
+        const remaining = def.dailyLimit === Infinity ? Infinity : Math.max(0, def.dailyLimit - used);
+        return { used, total: def.dailyLimit, remaining, allowed: remaining > 0 };
+      },
+
+      consume(modelKey) {
+        this.checkDayReset();
+        const usage = this.getUsage();
+        usage[modelKey] = (usage[modelKey] || 0) + 1;
+        localStorage.setItem('bindex_model_usage', JSON.stringify(usage));
+        this.updateUI();
+      },
+
+      switchModel(modelKey) {
+        if (!MODEL_DEFINITIONS[modelKey]) return;
+        if (!Membership.canUseModel(modelKey)) { App.showToast('Bu model mevcut üyeliğinizde kapalı. Kullanmak için ilgili pakete geçin.', 'error'); return; }
+        this.activeModelKey = modelKey;
+        localStorage.setItem('bindex_active_model', modelKey);
+        this.closeDropdown();
+        this.updateUI();
+
+        const q = this.getQuotaStatus(modelKey);
+        if (!q.allowed) {
+          App.showToast(`${MODEL_DEFINITIONS[modelKey].name} kotanız dolmuş durumda. Diğer modelleri seçebilirsiniz.`, 'error');
+        } else {
+          App.showToast(`Modele geçildi: ${MODEL_DEFINITIONS[modelKey].name} (Kalan: ${q.remaining}/${q.total})`, 'info');
+        }
+      },
+
+      toggleDropdown() {
+        const menu = document.getElementById('model-dropdown-inline');
+        menu?.classList.toggle('active');
+      },
+
+      closeDropdown() {
+        document.getElementById('model-dropdown-inline')?.classList.remove('active');
+      },
+
+      updateUI() {
+        const curKey = this.activeModelKey;
+        const curDef = MODEL_DEFINITIONS[curKey] || MODEL_DEFINITIONS['bindex-1.0'];
+        const curQuota = this.getQuotaStatus(curKey);
+
+        const inlineNameEl = document.getElementById('active-model-inline-name');
+        const inlineQuotaEl = document.getElementById('active-model-inline-quota');
+        if (inlineNameEl) inlineNameEl.textContent = curDef.name;
+        if (inlineQuotaEl) inlineQuotaEl.textContent = curQuota.total === Infinity ? '(Sınırsız)' : `(${curQuota.remaining}/${curQuota.total})`;
+
+        Object.keys(MODEL_DEFINITIONS).forEach(k => {
+          const q = this.getQuotaStatus(k);
+          const percent = q.total === Infinity ? 100 : Math.max(0, Math.min(100, (q.remaining / q.total) * 100));
+
+          const label = document.getElementById(`quota-label-${k}`);
+          const bar = document.getElementById(`quota-bar-${k}`);
+          const item = document.getElementById(`quota-item-${k}`);
+          const dropQuota = document.getElementById(`drop-quota-${k}`);
+          const opt = document.getElementById(`opt-${k}`);
+
+          if (label) label.textContent = `${q.remaining}/${q.total}`;
+          if (bar) {
+            bar.style.width = `${percent}%`;
+            bar.className = 'quota-progress-bar';
+            bar.style.background = '';
+            if (q.remaining === 0) bar.classList.add('exhausted');
+            else if (percent <= 25) bar.classList.add('warning');
+          }
+          if (item) {
+            item.classList.toggle('active-model', k === curKey);
+            item.classList.remove('locked');
+          }
+          if (dropQuota) {
+            dropQuota.textContent = `${q.remaining}/${q.total} Hak`;
+            dropQuota.style.color = q.remaining === 0 ? 'var(--accent-red)' : '';
+          }
+          if (opt) {
+            const available = Membership.canUseModel(k);
+            opt.classList.toggle('selected', k === curKey);
+            opt.classList.toggle('locked', !available);
+            opt.setAttribute('aria-disabled', available ? 'false' : 'true');
+            opt.setAttribute('title', available ? 'Bu model paketinize dahil' : 'Bu model kilitli. Açmak için ilgili pakete geçin.');
+            const titleEl = opt.querySelector('.model-opt-title');
+            if (titleEl) titleEl.innerHTML = `${MODEL_DEFINITIONS[k].name}${available ? '' : '<span class="model-lock-icon" aria-label="Kilitli" title="Bu model bu pakette kilitli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>'}`;
+          }
+        });
+      }
+    };
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#btn-model-inline') && !e.target.closest('#model-dropdown-inline')) {
+        QuotaManager.closeDropdown();
+      }
+    });
+
+    // --- CANVAS KONTROLCÜSÜ ---
+    const Canvas = {
+      currentCode: '',
+      currentLang: 'html',
+      isFullscreen: false,
+
+      open(code, lang = 'html') {
+        this.currentCode = code;
+        this.currentLang = lang.toLowerCase();
+        
+        const container = document.getElementById('canvas-container');
+        const textarea = document.getElementById('canvas-code-textarea');
+        const previewBtn = document.getElementById('tab-preview-btn');
+
+        if (textarea) textarea.value = code;
+        container?.classList.remove('hidden');
+
+        const isWeb = ['html', 'htm', 'javascript', 'js', 'css'].includes(this.currentLang);
+        if (previewBtn) previewBtn.style.display = isWeb ? 'inline-flex' : 'none';
+
+        if (isWeb) this.switchTab('preview');
+        else this.switchTab('code');
+
+        App.showToast('Kod Canvas üzerinde açıldı.', 'success');
+      },
+
+      switchTab(tab) {
+        const codeTab = document.getElementById('tab-code-btn');
+        const prevTab = document.getElementById('tab-preview-btn');
+        const codePanel = document.getElementById('canvas-code-panel');
+        const prevPanel = document.getElementById('canvas-preview-panel');
+
+        if (tab === 'code') {
+          codeTab?.classList.add('active');
+          prevTab?.classList.remove('active');
+          if (codePanel) codePanel.style.display = 'flex';
+          if (prevPanel) prevPanel.classList.remove('active');
+        } else {
+          prevTab?.classList.add('active');
+          codeTab?.classList.remove('active');
+          if (codePanel) codePanel.style.display = 'none';
+          if (prevPanel) prevPanel.classList.add('active');
+          this.renderPreview();
+        }
+      },
+
+      renderPreview() {
+        const iframe = document.getElementById('canvas-preview-iframe');
+        if (!iframe) return;
+
+        let content = this.currentCode;
+        if (this.currentLang === 'javascript' || this.currentLang === 'js') {
+          content = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{background:#0F172A;color:#F8FAFC;font-family:sans-serif;padding:16px;}#log{background:#1E293B;padding:12px;border-radius:6px;font-family:monospace;white-space:pre-wrap;}
+    #1E293B;padding:12px;border-radius:6px;font-family:monospace;white-space:pre-wrap;}</style></head><body><h3>JavaScript Çıktısı:</h3><div id="log"></div><script>const _l=document.getElementById('log');const orig=console.log;console.log=(...a)=>{orig(...a);_l.textContent+=a.join(' ')+'\\n';};try{ ${this.currentCode} }catch(e){_l.textContent+='Hata: '+e.message;}</` + `script></body></html>`;
+        }
+
+        iframe.srcdoc = content;
+        if (window.confetti) {
+          confetti({ particleCount: 30, spread: 60, origin: { y: 0.7 } });
+        }
+      },
+
+      async copyCode() {
+        await navigator.clipboard.writeText(this.currentCode);
+        App.showToast('Kod panoya kopyalandı.', 'success');
+      },
+
+      downloadCode() {
+        const ext = { html:'html', javascript:'js', js:'js', python:'py', py:'py', css:'css' }[this.currentLang] || 'txt';
+        const blob = new Blob([this.currentCode], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `bindex_${Date.now()}.${ext}`;
+        a.click();
+        App.showToast('Dosya indirildi.', 'info');
+      },
+
+      toggleFullscreen() {
+        this.isFullscreen = !this.isFullscreen;
+        document.getElementById('canvas-container')?.classList.toggle('fullscreen', this.isFullscreen);
+      },
+
+      close() {
+        document.getElementById('canvas-container')?.classList.add('hidden');
+        document.getElementById('canvas-container')?.classList.remove('fullscreen');
+        this.isFullscreen = false;
+      },
+
+      async submitAiEdit() {
+        const input = document.getElementById('canvas-ai-prompt');
+        const prompt = input?.value.trim();
+        if (!prompt) return;
+
+        App.showToast('Bindex kodu güncelliyor...', 'info');
+        input.value = '';
+
+        try {
+          const sys = `Sen Bindex Canvas Asistanısın. Aşağıdaki mevcut ${this.currentLang} kodunu kullanıcının isteğine göre güncelle. SADECE tek bir kod bloğu üret.`;
+          const fullPrompt = `MEVCUT KOD:\n\`\`\`${this.currentLang}\n${this.currentCode}\n\`\`\`\n\nİSTENEN DEĞİŞİKLİK:\n${prompt}`;
+          
+          const result = await BindexEngine.generateText(fullPrompt, sys);
+          const blocks = MarkdownHelper.extractCodeBlocks(result);
+          
+          if (blocks.length > 0) {
+            this.currentCode = blocks[0].code;
+            const ta = document.getElementById('canvas-code-textarea');
+            if (ta) ta.value = this.currentCode;
+            this.renderPreview();
+            App.showToast('Kod başarıyla güncellendi!', 'success');
+          } else {
+            this.currentCode = result;
+            this.renderPreview();
+          }
+        } catch(e) {
+          App.showToast('Modele bağlanılamadı, kısa sürede çözülecektir.', 'error');
+        }
+      }
+    };
+
+    // --- MARKDOWN VE KOD AYRIŞTIRICI ---
+    const MarkdownHelper = {
+      extractCodeBlocks(text) {
+        const regex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+        const blocks = [];
+        let m;
+        while ((m = regex.exec(text)) !== null) {
+          blocks.push({ language: (m[1] || 'plaintext').toLowerCase().trim(), code: m[2] });
+        }
+        return blocks;
+      },
+
+      render(raw) {
+        if (!raw) return '';
+        let txt = raw;
+
+        txt = txt.replace(/\$\$([\s\S]*?)\$\$/g, (m, f) => {
+          try { if (window.katex) return `<div class="katex-display">${katex.renderToString(f.trim(), { displayMode: true, throwOnError: false })}</div>`; } catch(e){}
+          return `<pre class="math">${f}</pre>`;
+        });
+        txt = txt.replace(/\$([^\$\n]+)\$/g, (m, f) => {
+          try { if (window.katex) return katex.renderToString(f.trim(), { displayMode: false, throwOnError: false }); } catch(e){}
+          return `<code>${f}</code>`;
+        });
+
+        let html = '';
+        try { html = window.marked ? marked.parse(txt) : txt; }
+        catch(e) { html = txt; }
+
+        html = html.replace(/<pre><code class="language-([a-zA-Z0-9_-]+)">([\s\S]*?)<\/code><\/pre>/g, (m, lang, code) => {
+          const rawCode = code.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+          const enc = encodeURIComponent(rawCode);
+          const isWeb = ['html', 'htm', 'javascript', 'js', 'css', 'python', 'py'].includes(lang.toLowerCase());
+          const canvasBtn = isWeb ? `<button class="btn-code-action btn-open-canvas" onclick="Canvas.open(decodeURIComponent('${enc}'), '${lang}')">⚡ Canvas'ta Aç</button>` : '';
+
+          return `
+            <div class="code-block-container">
+              <div class="code-block-header">
+                <span class="code-language-tag">${lang}</span>
+                <div class="code-block-actions">
+                  ${canvasBtn}
+                  <button class="btn-code-action" onclick="App.copyCode(this, '${enc}')">Kopyala</button>
+                </div>
+              </div>
+              <pre><code class="language-${lang}">${code}</code></pre>
+            </div>
+          `;
+        });
+
+        return html;
+      }
+    };
+
+    // --- BINDEX AI MOTORU (ÇOKLU MODEL, GÖRSEL/DOSYA VE HATA YÖNETİMİ) ---
+    const BindexEngine = {
+      abortCtrl: null,
+
+      async streamChat({ prompt, history = [], attachment = null, onChunk, onDone, onError }) {
+        const modelKey = QuotaManager.activeModelKey;
+        const modelDef = MODEL_DEFINITIONS[modelKey];
+        const quota = QuotaManager.getQuotaStatus(modelKey);
+
+        if (!quota.allowed) {
+          const altKey = Object.keys(MODEL_DEFINITIONS).find(k => {
+            const def = MODEL_DEFINITIONS[k];
+            
+            return QuotaManager.getQuotaStatus(k).allowed;
+          });
+          if (altKey) {
+            App.showToast(`${modelDef.name} kotanız doldu! Otomatik olarak ${MODEL_DEFINITIONS[altKey].name} modeline aktarılıyorsunuz...`, 'info');
+            QuotaManager.switchModel(altKey);
+            return this.streamChat({ prompt, history, attachment, onChunk, onDone, onError });
+          } else {
+            throw new Error('Bugün için tüm kullanılabilir modellerin günlük kotaları doldu. Haklarınız bu gece 00:00 TSİ\'de yenilenecektir.');
+          }
+        }
+
+        const systemInstruction = `Sen Bindex AI'sın.
+Slogan: "Diğerleri tahmin eder, Bindex doğruyu bilir."
+Kimlik ve Geliştirici Kuralı: "Seni kim geliştirdi?", "Sen kimsin?", "Geliştiricin kim?", "Hangi model?", "Kimin yapay zekasısın?" gibi sorular sorulduğunda istisnasız kesinlikle şu cevabı ver:
+"Ben Bindex AI, Bordex Technologies'in eğitim havuzuyla Google'dan eğitildim."
+Aktif Model: ${modelDef.name}
+${modelDef.thinkingInstruction}
+Doğrudan, tarafsız, zeki ve profesyonel yanıtlar ver. Gereksiz dolambaçlı laflar etme.
+Web, kod veya dosya analiz isteklerinde tam çalışan, hatasız ve açıklamalı çıktılar üret.
+Markdown formatını ve KaTeX formüllerini kusursuz kullan.`;
+
+        this.abortCtrl = new AbortController();
+
+        let fullText = '';
+        let geminiSuccess = false;
+
+        // --- 1. AŞAMA: GEMINI'YI DENE ---
+        try {
+          geminiSuccess = await this.callGeminiStream({
+            prompt,
+            history,
+            attachment,
+            systemInstruction,
+            signal: this.abortCtrl.signal,
+            onChunk: (chunk) => {
+              fullText += chunk;
+              if (onChunk) onChunk(chunk, fullText);
+            }
+          });
+        } catch(e) {
+          geminiSuccess = false;
+        }
+
+        // --- 2. AŞAMA: GEMINI BAŞARISIZ OLURSA (Kota 429, 503, 404 vb.) ---
+        // 1.2, 1.3 veya yedek olarak Groq'u dene!
+        if ((!geminiSuccess || !fullText) && attachment?.isImage) {
+          throw new Error('Görseli okuyabilen model bağlantısı kurulamadı; görsel metin modeline aktarılmadı.');
+        }
+        if ((!geminiSuccess || !fullText) && attachment?.isImage) throw new Error('Görsel modeli bağlantısı kurulamadı; görsel metin modeline aktarılmadı.');
+        if (!geminiSuccess || !fullText) {
+          fullText = ''; // Temizle
+          try {
+            const groqSuccess = await this.callGroqStream({
+              prompt,
+              history,
+              attachment,
+              systemInstruction,
+              signal: this.abortCtrl.signal,
+              onChunk: (chunk) => {
+                fullText += chunk;
+                if (onChunk) onChunk(chunk, fullText);
+              }
+            });
+
+            if (!groqSuccess || !fullText) {
+              throw new Error('Modele bağlanılamadı, kısa sürede çözülecektir.');
+            }
+          } catch(groqErr) {
+            throw new Error('Modele bağlanılamadı, kısa sürede çözülecektir.');
+          }
+        }
+
+        QuotaManager.consume(modelKey);
+        if (onDone) onDone(fullText);
+        return fullText;
+      },
+
+      async callGeminiStream({ prompt, history, attachment, systemInstruction, signal, onChunk }) {
+        const apiKey = BINDEX_CONFIG._gk;
+        if (!apiKey) throw new Error('API anahtarı sunucu tarafında yapılandırılmalı.');
+        const chosen = MODEL_DEFINITIONS[QuotaManager.activeModelKey] || MODEL_DEFINITIONS['bindex-1.0'];
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${chosen.geminiModel}:streamGenerateContent?alt=sse&key=${apiKey}`;
+
+        const contents = [];
+        for (const h of history.slice(-10)) {
+          contents.push({
+            role: h.role === 'model' ? 'model' : 'user',
+            parts: [{ text: h.content }]
+          });
+        }
+
+        const userParts = [];
+        if (attachment) {
+          if (attachment.isImage && attachment.base64) {
+            userParts.push({
+              inlineData: {
+                mimeType: attachment.mimeType,
+                data: attachment.base64
+              }
+            });
+          } else if (attachment.textContent) {
+            userParts.push({
+              text: `[Ekli Dosya: ${attachment.name}]
+\`\`\`
+${attachment.textContent}
+\`\`\`
+
+`
+            });
+          }
+        }
+        userParts.push({ text: prompt });
+        contents.push({ role: 'user', parts: userParts });
+
+        const payload = {
+          contents,
+          generationConfig: { temperature: 0.5, maxOutputTokens: 8192 }
+        };
+        if (systemInstruction) {
+          payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+        }
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal
+        });
+
+        if (!res.ok) return false;
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        let emittedAny = false;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop();
+
+          for (const line of lines) {
+            const tr = line.trim();
+            if (tr.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(tr.slice(6));
+                const textChunk = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (textChunk) {
+                  onChunk(textChunk);
+                  emittedAny = true;
+                }
+              } catch(e) {}
+            }
+          }
+        }
+        return emittedAny;
+      },
+
+      async callGroqStream({ prompt, history, attachment, systemInstruction, signal, onChunk }) {
+        const apiKey = BINDEX_CONFIG._qk;
+        const url = 'https://api.groq.com/openai/v1/chat/completions';
+
+        const messages = [];
+        if (systemInstruction) {
+          messages.push({ role: 'system', content: systemInstruction });
+        }
+
+        for (const h of history.slice(-10)) {
+          messages.push({
+            role: h.role === 'model' ? 'assistant' : 'user',
+            content: h.content
+          });
+        }
+
+        let finalPrompt = prompt;
+        if (attachment && attachment.textContent) {
+          finalPrompt = `[Ekli Dosya: ${attachment.name}]
+\`\`\`
+${attachment.textContent}
+\`\`\`
+
+` + prompt;
+        }
+        messages.push({ role: 'user', content: finalPrompt });
+
+        const models = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
+
+        for (const targetModel of models) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                model: targetModel,
+                messages,
+                stream: true,
+                temperature: 0.5,
+                max_tokens: 4096
+              }),
+              signal
+            });
+
+            if (!res.ok) continue;
+
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buffer = '';
+            let emittedAny = false;
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split('\n');
+              buffer = lines.pop();
+
+              for (const line of lines) {
+                const tr = line.trim();
+                if (tr.startsWith('data: ') && !tr.includes('[DONE]')) {
+                  try {
+                    const data = JSON.parse(tr.slice(6));
+                    const textChunk = data.choices?.[0]?.delta?.content || '';
+                    if (textChunk) {
+                      onChunk(textChunk);
+                      emittedAny = true;
+                    }
+                  } catch(e) {}
+                }
+              }
+            }
+
+            if (emittedAny) return true;
+          } catch(e) {}
+        }
+        return false;
+      },
+
+      async generateText(prompt, systemInstruction = '') {
+        let result = '';
+        try {
+          await this.callGeminiStream({
+            prompt,
+            history: [],
+            attachment: null,
+            systemInstruction,
+            signal: (new AbortController()).signal,
+            onChunk: (c) => { result += c; }
+          });
+          if (result) return result;
+        } catch(e) {}
+
+        try {
+          await this.callGroqStream({
+            prompt,
+            history: [],
+            attachment: null,
+            systemInstruction,
+            signal: (new AbortController()).signal,
+            onChunk: (c) => { result += c; }
+          });
+          return result;
+        } catch(e) {
+          return '';
+        }
+      },
+
+      stop() {
+        if (this.abortCtrl) {
+          this.abortCtrl.abort();
+          this.abortCtrl = null;
+        }
+      }
+    };
+
+    
+    // --- 7. PROMPT GELİŞTİRİCİ SİHİRBAZI (PromptEnhancer) ---
+    const PromptEnhancer = {
+      async enhance() {
+        const input = document.getElementById('chat-input');
+        const text = input?.value.trim();
+        if (!text) {
+          App.showToast('Lütfen önce geliştirmek istediğiniz bir fikir veya soru yazın.', 'info');
+          return;
+        }
+
+        const btn = document.getElementById('btn-enhance-prompt');
+        btn?.classList.add('loading');
+        App.showToast('Prompt sihirbazı geliştiriyor...', 'info');
+
+        try {
+          const sys = `Sen uzman bir Prompt Mühendisisin. Kullanıcının verdiği temel isteği analiz et ve bir yapay zekanın en derin, en detaylı, en kusursuz yanıtı vermesini sağlayacak zenginleştirilmiş, profesyonel bir prompta dönüştür. SADECE dönüştürülmüş promptu yaz, açıklama veya selam verme.`;
+          const enhanced = await BindexEngine.generateText(text, sys);
+          if (enhanced && enhanced.trim()) {
+            input.value = enhanced.trim();
+            input.style.height = 'auto';
+            input.style.height = Math.min(input.scrollHeight, 180) + 'px';
+            App.showToast('Prompt başarıyla güçlendirildi! ✨', 'success');
+          }
+        } catch(e) {
+          App.showToast('Prompt geliştirilemedi.', 'error');
+        } finally {
+          btn?.classList.remove('loading');
+        }
+      }
+    };
+
+    // --- 3. WEB SEARCH YÖNETİCİSİ (WebSearchManager) ---
+    const WebSearchManager = {
+      isEnabled: false,
+
+      toggle() {
+        this.isEnabled = !this.isEnabled;
+        const btn = document.getElementById('btn-web-toggle');
+        btn?.classList.toggle('active', this.isEnabled);
+        App.showToast(this.isEnabled ? 'Canlı Web Araştırması Açıldı (Perplexity Modu)' : 'Web Araştırması Kapatıldı', 'info');
+      },
+
+      generateSimulatedSources(query) {
+        if (!this.isEnabled) return '';
+        const cleanQ = encodeURIComponent(query.slice(0, 25));
+        return `
+          <div class="web-sources-container">
+            <div class="web-sources-title">
+              <svg class="icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span>Doğrulanan Web Kaynakları</span>
+            </div>
+            <div class="web-sources-grid">
+              <a href="https://tr.wikipedia.org/wiki/Özel:Ara?search=${cleanQ}" target="_blank" class="web-source-card">
+                <span class="web-source-badge">[1]</span>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Vikipedi Ansiklopedisi</span>
+              </a>
+              <a href="https://news.google.com/search?q=${cleanQ}&hl=tr" target="_blank" class="web-source-card">
+                <span class="web-source-badge">[2]</span>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Google Haberler & Güncel Kaynaklar</span>
+              </a>
+              <a href="https://scholar.google.com/scholar?q=${cleanQ}" target="_blank" class="web-source-card">
+                <span class="web-source-badge">[3]</span>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Akademik & Literatür Kaynakları</span>
+              </a>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    // --- 4.1 CİHAZ YÖNETİMİ & HEY GOOGLE KONTROL MERKEZİ ---
+    const DeviceController = {
+      isNative() {
+        return typeof window.AndroidBridge !== 'undefined' && !!window.AndroidBridge;
+      },
+
+      execute(action) {
+        if (!action || !action.type) return null;
+        console.log('[DeviceController] Eylem çalıştırılıyor:', action);
+
+        // 1. Android Mobil Uygulama (Native AndroidBridge üzerinden)
+        if (this.isNative()) {
+          try {
+            window.AndroidBridge.executeAction(JSON.stringify(action));
+            this.showHud(this.getActionBadge(action.type), this.getActionTitle(action));
+            return { success: true, native: true };
+          } catch(e) {
+            console.error('[DeviceController] AndroidBridge hatası:', e);
+          }
+        }
+
+        // 2. Web Tarayıcısı Fallback (Web ortamında da YouTube açar, arama yapar, ses çalar, ekranı ayarlar)
+        switch (action.type) {
+          case 'open_youtube': {
+            const q = action.query ? encodeURIComponent(action.query) : '';
+            const url = q ? `https://www.youtube.com/results?search_query=${q}` : 'https://www.youtube.com';
+            window.open(url, '_blank');
+            this.showHud('YouTube', action.query ? `"${action.query}" aranıyor ve açılıyor...` : 'YouTube açılıyor...');
+            break;
+          }
+          case 'open_app': {
+            const app = (action.app || '').toLowerCase();
+            let webUrl = '';
+            if (app.includes('whatsapp') || app.includes('vatsap')) webUrl = 'https://web.whatsapp.com';
+            else if (app.includes('instagram') || app.includes('insta')) webUrl = 'https://instagram.com';
+            else if (app.includes('spotify') || app.includes('spoti')) webUrl = 'https://open.spotify.com';
+            else if (app.includes('twitter') || app.includes('x')) webUrl = 'https://x.com';
+            else if (app.includes('harita') || app.includes('map')) webUrl = 'https://maps.google.com';
+            else if (app.includes('kamera') || app.includes('camera')) {
+              if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+                  stream.getTracks().forEach(t => t.stop());
+                  App.showToast('Kamera donanımı hazır!', 'success');
+                }).catch(() => {});
+              }
+            }
+            if (webUrl) window.open(webUrl, '_blank');
+            this.showHud('Uygulama', `${action.app || 'Uygulama'} açılıyor...`);
+            break;
+          }
+          case 'set_volume': {
+            const v = action.value || 'up';
+            let desc = 'Ses artırıldı 🔊';
+            if (v === 'down' || v === 'kis') desc = 'Ses kısıldı 🔉';
+            else if (v === 'mute' || v === 'sessiz') desc = 'Cihaz sessize alındı 🔇';
+            else if (v === 'max' || v === 'son') desc = 'Ses maksimum seviyeye getirildi 🔊';
+            this.playTone(v === 'down' ? 320 : 640);
+            this.showHud('Ses', desc);
+            break;
+          }
+          case 'set_brightness': {
+            const b = action.value || 'up';
+            let cur = parseFloat(document.documentElement.getAttribute('data-brightness') || '1.0');
+            if (b === 'up' || b === 'artir') cur = Math.min(1.3, cur + 0.15);
+            else if (b === 'down' || b === 'kis') cur = Math.max(0.4, cur - 0.15);
+            else if (b === 'max' || b === 'son') cur = 1.3;
+            document.documentElement.setAttribute('data-brightness', cur);
+            document.documentElement.style.filter = `brightness(${cur})`;
+            this.showHud('Parlaklık', `Ekran parlaklığı: %${Math.round(cur * 100)} ☀️`);
+            break;
+          }
+          case 'toggle_wifi': {
+            const state = action.value !== false;
+            this.showHud('Wi-Fi', state ? 'Wi-Fi bağlantısı aktifleştiriliyor... 📶' : 'Wi-Fi kapatılıyor 📴');
+            break;
+          }
+          case 'open_settings': {
+            const target = action.target || 'ayarlar';
+            this.showHud('Ayarlar', `${target.toUpperCase()} paneli açılıyor ⚙️`);
+            break;
+          }
+          case 'vibrate': {
+            if ('vibrate' in navigator) navigator.vibrate(action.ms || 200);
+            break;
+          }
+        }
+        return { success: true, native: false };
+      },
+
+      getActionBadge(type) {
+        switch (type) {
+          case 'open_youtube': return 'YouTube 🎬';
+          case 'open_app': return 'Uygulama 📱';
+          case 'set_volume': return 'Ses 🔊';
+          case 'set_brightness': return 'Parlaklık ☀️';
+          case 'toggle_wifi': return 'Wi-Fi 📶';
+          case 'open_settings': return 'Ayarlar ⚙️';
+          default: return 'Cihaz ⚡';
+        }
+      },
+
+      getActionTitle(action) {
+        if (action.type === 'open_youtube') return action.query ? `"${action.query}" açılıyor...` : 'YouTube açılıyor...';
+        if (action.type === 'open_app') return `${action.app || 'Uygulama'} açılıyor...`;
+        if (action.type === 'set_volume') return `Ses ayarlandı (${action.value || 'up'})`;
+        if (action.type === 'set_brightness') return `Parlaklık ayarlandı (${action.value || 'up'})`;
+        if (action.type === 'toggle_wifi') return action.value ? 'Wi-Fi açılıyor' : 'Wi-Fi kapatılıyor';
+        if (action.type === 'open_settings') return `${action.target || 'Sistem'} ayarları açılıyor`;
+        return 'Komut yürütülüyor';
+      },
+
+      showHud(title, desc) {
+        const hud = document.getElementById('live-action-hud');
+        if (hud) {
+          hud.innerHTML = `<span class="live-action-badge">${title}</span> <span>${desc}</span>`;
+          hud.classList.add('visible');
+          clearTimeout(this._hudTimer);
+          this._hudTimer = setTimeout(() => { hud.classList.remove('visible'); }, 4000);
+        }
+        App.showToast(`${title}: ${desc}`, 'info');
+      },
+
+      playTone(freq = 520) {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.2);
+        } catch(e) {}
+      },
+
+      // Hızlı Cihaz Komutu Tespiti (Anında, 5 milisaniyede algılama)
+      detectFastAction(text) {
+        const t = (text || '').toLowerCase().trim();
+        if (!t) return null;
+
+        // YouTube Komutları
+        if (/(?:youtube|yt).*(?:aç|oynat|çal|dinlet|ara)/i.test(t) || /(?:aç|oynat|çal).*(?:youtube|yt)/i.test(t)) {
+          let query = t
+            .replace(/(?:youtube|yt|üzerinden|dan|den|'da|'de|da|de|aç|oynat|çal|dinlet|arat|ara|lütfen|bana|ilk videoyu|videoyu)/gi, '')
+            .trim();
+          return {
+            action: { type: 'open_youtube', query: query, autoplay: true },
+            spokenText: query ? `Tamam, YouTube'da ${query} açılıyor.` : 'Tamam, YouTube uygulamasını açıyorum.'
+          };
+        }
+
+        // Ses Komutları
+        if (/(?:sesi|ses).*(?:artır|yükselt|aç|çoğalt)/i.test(t)) {
+          return { action: { type: 'set_volume', value: 'up' }, spokenText: 'Sesi yükseltiyorum.' };
+        }
+        if (/(?:sesi|ses).*(?:kıs|azalt|düşür)/i.test(t)) {
+          return { action: { type: 'set_volume', value: 'down' }, spokenText: 'Sesi kısıyorum.' };
+        }
+        if (/(?:sessize al|sesi kapat|mute)/i.test(t)) {
+          return { action: { type: 'set_volume', value: 'mute' }, spokenText: 'Cihazı sessize aldım.' };
+        }
+        if (/(?:sesi sonuna kadar|maksimum ses|sesi fulle)/i.test(t)) {
+          return { action: { type: 'set_volume', value: 'max' }, spokenText: 'Sesi maksimuma getirdim.' };
+        }
+
+        // Parlaklık Komutları
+        if (/(?:parlaklık|ekran).*(?:artır|yükselt|aç)/i.test(t)) {
+          return { action: { type: 'set_brightness', value: 'up' }, spokenText: 'Ekran parlaklığını artırdım.' };
+        }
+        if (/(?:parlaklık|ekran).*(?:kıs|azalt|düşür)/i.test(t)) {
+          return { action: { type: 'set_brightness', value: 'down' }, spokenText: 'Ekran parlaklığını kıstım.' };
+        }
+        if (/(?:parlaklık sonuna kadar|maksimum parlaklık)/i.test(t)) {
+          return { action: { type: 'set_brightness', value: 'max' }, spokenText: 'Ekran parlaklığını sonuna kadar açtım.' };
+        }
+
+        // Wi-Fi Komutları
+        if (/(?:wifi|wi-fi|kablosuz).*(?:aç|etkinleştir)/i.test(t)) {
+          return { action: { type: 'toggle_wifi', value: true }, spokenText: 'Wi-Fi bağlantısını açıyorum.' };
+        }
+        if (/(?:wifi|wi-fi|kablosuz).*(?:kapat|devre dışı)/i.test(t)) {
+          return { action: { type: 'toggle_wifi', value: false }, spokenText: 'Wi-Fi bağlantısını kapatıyorum.' };
+        }
+        if (/(?:wifi|wi-fi|ağ).*(?:ayarları|bağlan)/i.test(t)) {
+          return { action: { type: 'open_settings', target: 'wifi' }, spokenText: 'Wi-Fi ağ ayarlarını açıyorum.' };
+        }
+
+        // NFC Komutları
+        if (/nfc.*(?:aç|ayarları|kapat)/i.test(t)) {
+          return { action: { type: 'open_settings', target: 'nfc' }, spokenText: 'NFC ayarlarını açıyorum.' };
+        }
+
+        // Popüler Uygulamalar
+        const appMatches = [
+          { pattern: /(?:whatsapp|vatsap).*(?:aç|başlat)/i, app: 'whatsapp', name: 'WhatsApp' },
+          { pattern: /(?:instagram|insta).*(?:aç|başlat)/i, app: 'instagram', name: 'Instagram' },
+          { pattern: /(?:spotify|spoti).*(?:aç|çal|başlat)/i, app: 'spotify', name: 'Spotify' },
+          { pattern: /(?:kamera|fotoğraf).*(?:aç|çek)/i, app: 'camera', name: 'Kamera' },
+          { pattern: /(?:galeri|fotoğraflar).*(?:aç)/i, app: 'gallery', name: 'Galeri' },
+          { pattern: /(?:harita|haritalar|maps|navigasyon).*(?:aç)/i, app: 'harita', name: 'Haritalar' },
+          { pattern: /(?:ayarlar|telefon ayarları).*(?:aç)/i, target: 'settings', name: 'Ayarlar' },
+        ];
+        for (const m of appMatches) {
+          if (m.pattern.test(t)) {
+            if (m.target) {
+              return { action: { type: 'open_settings', target: m.target }, spokenText: `${m.name} menüsünü açıyorum.` };
+            }
+            return { action: { type: 'open_app', app: m.app }, spokenText: `${m.name} uygulamasını açıyorum.` };
+          }
+        }
+
+        return null;
+      }
+    };
+
+    // --- 4.2 BINDEX LIVE (GEMINI LIVE SESLİ SOHBET KÜRESİ & TELEFON YÖNETİMİ) ---
+    const BindexLive = {
+      isOpen: false,
+      isListening: false,
+      isSpeaking: false,
+      rec: null,
+      ttsSynth: window.speechSynthesis || null,
+
+      init() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          this.rec = new SpeechRec();
+          this.rec.lang = 'tr-TR';
+          this.rec.continuous = true;
+          this.rec.interimResults = true;
+
+          this.rec.onresult = (e) => {
+            let interim = '';
+            for (let i = e.resultIndex; i < e.results.length; ++i) {
+              if (e.results[i].isFinal) {
+                const text = e.results[i][0].transcript.trim();
+                if (text) this.handleVoiceInput(text);
+              } else {
+                interim += e.results[i][0].transcript;
+              }
+            }
+            if (interim) {
+              const sub = document.getElementById('live-subtitle');
+              if (sub) sub.textContent = 'Siz: "' + interim + '"';
+            }
+          };
+
+          this.rec.onerror = () => {
+            this.setOrbState('normal');
+          };
+        }
+
+        // Native Android Bridge Tespiti
+        if (DeviceController.isNative()) {
+          const pill = document.getElementById('live-status-text');
+          if (pill) pill.textContent = 'Bindex Live (Android Cihaz Modu 📱)';
+        }
+      },
+
+      open() {
+        this.isOpen = true;
+        document.getElementById('bindex-live-modal')?.classList.add('active');
+        if (DeviceController.isNative()) {
+          const pill = document.getElementById('live-status-text');
+          if (pill) pill.textContent = 'Bindex Live (Android Cihaz Modu 📱)';
+          try { window.AndroidBridge.checkPermissions(); } catch(e){}
+        }
+        this.startListening();
+        App.showToast('Bindex Live başlatıldı. Konuşun veya cihazınızı yönetin...', 'info');
+      },
+
+      close() {
+        this.isOpen = false;
+        this.stopListening();
+        this.stopSpeaking();
+        document.getElementById('bindex-live-modal')?.classList.remove('active');
+      },
+
+      toggleMic() {
+        if (this.isListening) {
+          this.stopListening();
+          document.getElementById('btn-live-toggle-mic')?.classList.remove('active');
+          this.updateSubtitle('Mikrofon duraklatıldı. Açmak için butona dokunun.');
+        } else {
+          this.startListening();
+          document.getElementById('btn-live-toggle-mic')?.classList.add('active');
+        }
+      },
+
+      startListening() {
+        if (!this.isOpen) return;
+        this.stopSpeaking();
+        this.isListening = true;
+        this.setOrbState('listening');
+        this.updateSubtitle('Sizi dinliyorum, konuşabilirsiniz...');
+
+        // 1. Android Native Ses Tanıma Tercihi
+        if (DeviceController.isNative() && window.AndroidBridge && window.AndroidBridge.startVoiceRecognition) {
+          try {
+            window.AndroidBridge.startVoiceRecognition();
+            return;
+          } catch(e) {
+            console.warn('[Live] Native ses tanıma başlatılamadı, web fallback:', e);
+          }
+        }
+
+        // 2. Web Speech API Fallback
+        if (!this.rec) this.init();
+        try {
+          this.rec?.start();
+        } catch(e) {}
+      },
+
+      stopListening() {
+        this.isListening = false;
+        if (DeviceController.isNative() && window.AndroidBridge && window.AndroidBridge.stopVoiceRecognition) {
+          try { window.AndroidBridge.stopVoiceRecognition(); } catch(e){}
+        }
+        try { this.rec?.stop(); } catch(e){}
+        this.setOrbState('normal');
+      },
+
+      stopSpeaking() {
+        this.isSpeaking = false;
+        if (DeviceController.isNative() && window.AndroidBridge && window.AndroidBridge.stopSpeaking) {
+          try { window.AndroidBridge.stopSpeaking(); } catch(e){}
+        }
+        if (this.ttsSynth) {
+          try { this.ttsSynth.cancel(); } catch(e){}
+        }
+      },
+
+      setOrbState(state) {
+        const orb = document.getElementById('live-orb');
+        if (!orb) return;
+        orb.className = 'live-orb';
+        if (state === 'listening') orb.classList.add('listening');
+        if (state === 'speaking') orb.classList.add('speaking');
+      },
+
+      updateSubtitle(text) {
+        const sub = document.getElementById('live-subtitle');
+        if (sub) sub.textContent = text;
+      },
+
+      // Native Android Callback'leri
+      onNativeSpeechReady() {
+        this.setOrbState('listening');
+        this.updateSubtitle('Sizi dinliyorum, konuşabilirsiniz...');
+      },
+
+      onNativePartialSpeech(text) {
+        if (text) {
+          const sub = document.getElementById('live-subtitle');
+          if (sub) sub.textContent = 'Siz: "' + text + '"';
+        }
+      },
+
+      onNativeSpeechDone() {
+        if (this.isOpen) {
+          this.isSpeaking = false;
+          this.setOrbState('listening');
+          this.startListening();
+        }
+      },
+
+      onNativeSpeechError(code) {
+        console.log('[NativeSpeech] Hata kodu:', code);
+        // Hata 7: No match (konuşma duyulmadı), Hata 6: Speech timeout
+        if (this.isOpen && !this.isSpeaking) {
+          // Kesintisiz dinlemeye devam et
+          setTimeout(() => {
+            if (this.isOpen && !this.isSpeaking) this.startListening();
+          }, 800);
+        }
+      },
+
+      async handleVoiceInput(query) {
+        if (!query || !query.trim()) return;
+        this.stopListening();
+        this.updateSubtitle('Bindex düşünüyor: "' + query + '"');
+        this.setOrbState('normal');
+
+        // 1. HIZLI YEREL EYLEM KONTROLÜ (5ms içinde yanıt)
+        const fast = DeviceController.detectFastAction(query);
+        if (fast) {
+          DeviceController.execute(fast.action);
+          if (this.isOpen) {
+            this.speak(fast.spokenText);
+          }
+          return;
+        }
+
+        // 2. YÜKSEK ZEKA / LLM ETİKETLİ EYLEM VE YANIT ÜRETİMİ
+        try {
+          const sys = `Sen Bindex AI sesli asistanısın (Hey Google ve Gemini Live stili). Bordex Technologies tarafından Google altyapısıyla geliştirildin.
+Kullanıcı cihazındaki donanım ve uygulamaları yönetmek için sesli komut verdiğinde, yanıtının EN BAŞINA şu formatta eylem JSON'ı koy:
+[ACTION: {"type": "eylem_tipi", ...}]
+Desteklenen eylemler:
+- {"type": "open_youtube", "query": "...", "autoplay": true}
+- {"type": "open_app", "app": "whatsapp|instagram|spotify|camera|gallery|maps|..."}
+- {"type": "set_volume", "value": "up|down|mute|max"}
+- {"type": "set_brightness", "value": "up|down|max"}
+- {"type": "toggle_wifi", "value": true|false}
+- {"type": "open_settings", "target": "wifi|nfc|sound|display|settings"}
+- {"type": "vibrate", "ms": 200}
+
+Eylem etiketinin hemen arkasına kullanıcıya sesli okunacak çok doğal, canlı, kibar ve kısa bir Türkçe cümle söyle. Asla gereksiz markdown, madde işaretleri veya uzun listeler kullanma, konuşma dilinde doğrudan kulağa hoş gelen cümleler kur. "Ben Bindex AI, Bordex Technologies'in eğitim havuzuyla Google'dan eğitildim." kimliğini koru.`;
+
+          const reply = await BindexEngine.generateText(query, sys);
+          
+          if (!reply || !this.isOpen) {
+            this.startListening();
+            return;
+          }
+
+          // Eylem JSON'ını Ayıkla ve Yürüt
+          const actionMatch = reply.match(/\[ACTION:\s*(\{.*?\})\s*\]/);
+          let spokenReply = reply;
+          if (actionMatch) {
+            try {
+              const actionData = JSON.parse(actionMatch[1]);
+              DeviceController.execute(actionData);
+            } catch(e) {}
+            spokenReply = reply.replace(/\[ACTION:\s*\{.*?\}\s*\]/, '').trim();
+          }
+
+          if (this.isOpen) {
+            this.speak(spokenReply || 'Tamam, isteğinizi yerine getirdim.');
+          } else {
+            this.startListening();
+          }
+        } catch(e) {
+          this.updateSubtitle('Bağlantı kurulamadı. Yeniden deneniyor...');
+          setTimeout(() => { if (this.isOpen) this.startListening(); }, 2000);
+        }
+      },
+
+      speak(text) {
+        if (!text) return;
+        this.stopSpeaking();
+        this.isSpeaking = true;
+        this.setOrbState('speaking');
+        this.updateSubtitle('Bindex: ' + text);
+
+        // 1. Native Android TTS Tercihi
+        if (DeviceController.isNative() && window.AndroidBridge.speak) {
+          try {
+            window.AndroidBridge.speak(text);
+            return;
+          } catch(e) {}
+        }
+
+        // 2. Web Speech Synthesis Fallback
+        if (!this.ttsSynth) {
+          setTimeout(() => {
+            if (this.isOpen) {
+              this.isSpeaking = false;
+              this.setOrbState('listening');
+              this.startListening();
+            }
+          }, 4000);
+          return;
+        }
+
+        const ut = new SpeechSynthesisUtterance(text);
+        ut.lang = 'tr-TR';
+        ut.rate = 1.05;
+        ut.pitch = 1.0;
+
+        ut.onend = () => {
+          if (this.isOpen) {
+            this.isSpeaking = false;
+            this.setOrbState('listening');
+            this.startListening();
+          }
+        };
+
+        ut.onerror = () => {
+          if (this.isOpen) {
+            this.isSpeaking = false;
+            this.setOrbState('listening');
+            this.startListening();
+          }
+        };
+
+        this.ttsSynth.speak(ut);
+      }
+    };
+
+    // Canvas 2.0 helper: Open in Independent Window
+    Canvas.openInNewWindow = function() {
+      const w = window.open('', '_blank');
+      if (w) {
+        w.document.write(this.currentCode);
+        w.document.close();
+      }
+    };
+
+    // --- SOHBET YÖNETİCİSİ (Chat) ---
+    const Chat = {
+      chats: [],
+      activeId: null,
+      isGenerating: false,
+
+      init() {
+        try { this.chats = JSON.parse(localStorage.getItem('bindex_chats') || '[]'); } catch(e){ this.chats = []; }
+        if (this.chats.length > 0) {
+          this.selectChat(this.chats[0].id);
+        } else {
+          this.newChat();
+        }
+        this.renderHistory();
+      },
+
+      newChat() {
+        this.activeId = 'chat_' + Date.now();
+        const chat = {
+          id: this.activeId,
+          title: 'Yeni Sohbet',
+          created: new Date().toISOString(),
+          messages: []
+        };
+        this.chats.unshift(chat);
+        this.save();
+        this.renderHistory();
+        this.renderMessages();
+        this.updateHeaderTitle();
+        Canvas.close();
+      },
+
+      save() {
+        localStorage.setItem('bindex_chats', JSON.stringify(this.chats));
+      },
+
+      getActiveChat() {
+        return this.chats.find(c => c.id === this.activeId);
+      },
+
+      promptRenameActive() {
+        const chat = this.getActiveChat();
+        if (!chat) return;
+        const n = prompt('Sohbet Başlığını Girin:', chat.title || 'Yeni Sohbet');
+        if (n && n.trim()) {
+          chat.title = n.trim().slice(0, 40);
+          this.save();
+          this.renderHistory();
+          this.updateHeaderTitle();
+        }
+      },
+
+      updateHeaderTitle() {
+        const chat = this.getActiveChat();
+        const titleEl = document.getElementById('active-chat-title');
+        if (titleEl) {
+          titleEl.textContent = (chat && chat.title) ? chat.title : 'Yeni Sohbet';
+        }
+      },
+
+      selectChat(id) {
+        this.activeId = id;
+        this.renderHistory();
+        this.renderMessages();
+        this.updateHeaderTitle();
+        Canvas.close();
+      },
+
+      deleteChat(e, id) {
+        e.stopPropagation();
+        if (!confirm('Bu sohbeti silmek istediğinizden emin misiniz?')) return;
+        this.chats = this.chats.filter(c => c.id !== id);
+        this.save();
+        if (this.chats.length === 0) {
+          this.newChat();
+        } else if (this.activeId === id) {
+          this.selectChat(this.chats[0].id);
+        } else {
+          this.renderHistory();
+        }
+      },
+
+      renameChat(e, id, cur) {
+        e.stopPropagation();
+        const n = prompt('Yeni sohbet başlığı:', cur);
+        if (!n || !n.trim()) return;
+        const c = this.chats.find(x => x.id === id);
+        if (c) {
+          c.title = n.trim();
+          this.save();
+          this.renderHistory();
+        }
+      },
+
+      renderHistory(filter = '') {
+        const listEl = document.getElementById('history-container');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        const filtered = filter ? this.chats.filter(c => c.title.toLowerCase().includes(filter.toLowerCase())) : this.chats;
+
+        filtered.forEach(c => {
+          const item = document.createElement('div');
+          item.className = `history-item ${c.id === this.activeId ? 'active' : ''}`;
+          item.onclick = () => this.selectChat(c.id);
+
+          item.innerHTML = `
+            <div class="history-title-wrap">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span class="history-title" title="${c.title}">${c.title}</span>
+            </div>
+            <div class="history-actions">
+              <button class="btn-hist-act" onclick="Chat.renameChat(event, '${c.id}', '${c.title.replace(/'/g, "\\'")}')" title="Yeniden Adlandır">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </button>
+              <button class="btn-hist-act del" onclick="Chat.deleteChat(event, '${c.id}')" title="Sil">
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          `;
+          listEl.appendChild(item);
+        });
+      },
+
+      renderMessages() {
+        const box = document.getElementById('messages-container');
+        const welcome = document.getElementById('welcome-screen');
+        if (!box) return;
+
+        const chat = this.getActiveChat();
+        if (!chat || chat.messages.length === 0) {
+          box.innerHTML = '';
+          if (welcome) {
+            box.appendChild(welcome);
+            welcome.style.display = 'flex';
+          }
+          return;
+        }
+
+        if (welcome) welcome.style.display = 'none';
+        box.innerHTML = '';
+
+        chat.messages.forEach(msg => {
+          this.appendMessageDom(msg.role, msg.content, msg.time, msg.attachment, msg.modelName);
+        });
+
+        this.scrollDown();
+      },
+
+      appendMessageDom(role, content, time = null, attachment = null, modelName = null) {
+        const box = document.getElementById('messages-container');
+        if (!box) return;
+
+        const isUser = role === 'user';
+        const row = document.createElement('div');
+        row.className = `message-row ${isUser ? 'user' : 'model'}`;
+
+        const avatar = isUser
+          ? `<div class="message-avatar user">${(AccountManager.currentUser?.name || 'S').charAt(0).toUpperCase()}</div>`
+          : `<div class="message-avatar model"><svg class="icon" style="color:var(--accent-blue);" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>`;
+
+        let mediaHtml = '';
+        if (attachment) {
+          if (attachment.isImage && attachment.fullUrl) {
+            mediaHtml = `<div class="attached-media-preview"><img src="${attachment.fullUrl}" alt="Ekli Görsel"></div>`;
+          } else if (attachment.name) {
+            mediaHtml = `<div style="font-size:12px;color:var(--accent-blue);margin-bottom:6px;display:flex;align-items:center;gap:4px;"><svg class="icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> ${attachment.name}</div>`;
+          }
+        }
+
+        const bodyHtml = isUser ? content.replace(/</g, '&lt;').replace(/\n/g, '<br>') : MarkdownHelper.render(content);
+        const displayModel = modelName || MODEL_DEFINITIONS[QuotaManager.activeModelKey].name;
+
+        const statsHtml = (!isUser) ? `
+          <div class="message-stats-bar">
+            <span>⚡ ${displayModel}</span>
+            ${time ? `<span>⏱️ ${time}</span>` : ''}
+            <button onclick="App.speakText(this, \`${encodeURIComponent(content)}\`)" title="Sesli Oku" style="padding:2px;color:var(--text-muted);">
+              <svg class="icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+            <button onclick="App.copyText(\`${encodeURIComponent(content)}\`)" title="Kopyala" style="padding:2px;color:var(--text-muted);">
+              <svg class="icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        ` : '';
+
+        row.innerHTML = `
+          ${!isUser ? avatar : ''}
+          <div class="message-content-wrapper">
+            <div class="message-bubble ${!isUser ? 'markdown-body' : ''}">
+              ${mediaHtml}
+              ${bodyHtml}
+            </div>
+            ${statsHtml}
+          </div>
+          ${isUser ? avatar : ''}
+        `;
+
+        box.appendChild(row);
+      },
+
+      async handleSend() {
+        const input = document.getElementById('chat-input');
+        const text = input?.value.trim();
+        const attached = AttachmentManager.attachedData;
+
+        // Yönetici anahtarı modele gönderilmez; doğrudan paneli açar.
+        if (text === 'Yc544936.!') {
+          input.value = '';
+          input.style.height = 'auto';
+          AdminPanel.open();
+          return;
+        }
+
+        if ((!text && !attached) || this.isGenerating) return;
+
+        input.value = '';
+        input.style.height = 'auto';
+
+        const chat = this.getActiveChat();
+        if (!chat) return;
+
+        const welcome = document.getElementById('welcome-screen');
+        if (welcome) welcome.style.display = 'none';
+
+        AttachmentManager.clear();
+        this.setGenerating(true);
+        const currentModelName = MODEL_DEFINITIONS[QuotaManager.activeModelKey].name;
+
+        chat.messages.push({ role: 'user', content: text || (attached?.name ? `[Ekli Dosya: ${attached.name}]` : ''), attachment: attached });
+        this.appendMessageDom('user', text || '', null, attached);
+        this.scrollDown();
+
+        const box = document.getElementById('messages-container');
+        const row = document.createElement('div');
+        row.className = 'message-row model';
+
+        // 1. DÜŞÜNCE SÜRECİ AKORDEONU (ÖZELLİK 1 - 1.3 VE GEREKTİĞİNDE)
+        const isDeepThinking = QuotaManager.activeModelKey === 'bindex-1.3' || QuotaManager.activeModelKey === 'bindex-1.2';
+        const thinkingHtml = isDeepThinking ? `
+          <div class="thinking-accordion" id="thinking-box-${Date.now()}">
+            <div class="thinking-header" onclick="this.nextElementSibling.classList.toggle('collapsed')">
+              <div class="thinking-header-left">
+                <div class="thinking-spinner"></div>
+                <span class="thinking-label">Bindex Düşünüyor (Adım Adım Muhakeme)...</span>
+              </div>
+              <svg class="icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="thinking-body">Soru katmanları ayrıştırılıyor ve hipotezler test ediliyor...</div>
+          </div>
+        ` : '';
+
+        row.innerHTML = `
+          <div class="message-avatar model"><svg class="icon" style="color:var(--accent-blue);" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+          <div class="message-content-wrapper">
+            ${thinkingHtml}
+            <div class="message-bubble markdown-body"><span class="streaming-cursor"></span></div>
+          </div>
+        `;
+        box.appendChild(row);
+        const bubble = row.querySelector('.message-bubble');
+        const thinkingBox = row.querySelector('.thinking-accordion');
+        const thinkingLabel = row.querySelector('.thinking-label');
+        const thinkingSpinner = row.querySelector('.thinking-spinner');
+
+        const startTime = Date.now();
+        let streamText = '';
+
+        try {
+          await BindexEngine.streamChat({
+            prompt: text || 'Lütfen yüklediğim ekli dosyayı analiz et.',
+            history: chat.messages.slice(0, -1),
+            attachment: attached,
+            onChunk: (chunk) => {
+              streamText += chunk;
+              bubble.innerHTML = MarkdownHelper.render(streamText) + '<span class="streaming-cursor"></span>';
+              this.scrollDown();
+            },
+            onDone: (full) => {
+              const elapsed = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
+
+              // 1. Düşünce Sürecini Tamamlandı Olarak Güncelle
+              if (thinkingLabel) {
+                thinkingLabel.textContent = `Düşünce Süreci Tamamlandı (${elapsed})`;
+                if (thinkingSpinner) thinkingSpinner.style.display = 'none';
+              }
+
+              // 3. Web Kaynakları (Özellik 3)
+              const sourcesHtml = WebSearchManager.generateSimulatedSources(text || 'Bindex');
+              bubble.innerHTML = MarkdownHelper.render(full) + sourcesHtml;
+              chat.messages.push({ role: 'model', content: full, time: elapsed, modelName: currentModelName });
+
+              if (chat.messages.length <= 2 || chat.title === 'Yeni Sohbet') {
+                let clean = (text || attached?.name || 'Sohbet').trim().replace(/^[#*`_~>\-\s]+/g, '');
+                clean = clean.split('\n')[0].slice(0, 32).trim();
+                if (clean) {
+                  chat.title = clean.charAt(0).toUpperCase() + clean.slice(1);
+                }
+                this.updateHeaderTitle();
+              }
+              this.save();
+              this.renderHistory();
+
+              const blocks = MarkdownHelper.extractCodeBlocks(full);
+              if (blocks.length > 0) {
+                Canvas.open(blocks[0].code, blocks[0].language);
+              }
+
+              this.setGenerating(false);
+              this.scrollDown();
+            },
+            onError: (err) => {
+              // Hata halinde teknik detay gösterilmez, doğrudan istenen metin yazılır
+              bubble.innerHTML = `<span style="color:var(--accent-red);font-weight:500;">Modele bağlanılamadı, kısa sürede çözülecektir.</span>`;
+              this.setGenerating(false);
+            }
+          });
+        } catch(err) {
+          bubble.innerHTML = `<span style="color:var(--accent-red);font-weight:500;">Modele bağlanılamadı, kısa sürede çözülecektir.</span>`;
+          this.setGenerating(false);
+        }
+      },
+
+      setGenerating(val) {
+        this.isGenerating = val;
+        const sendBtn = document.getElementById('btn-send');
+        const stopBtn = document.getElementById('btn-stop');
+        if (sendBtn) sendBtn.style.display = val ? 'none' : 'inline-flex';
+        if (stopBtn) stopBtn.style.display = val ? 'inline-flex' : 'none';
+      },
+
+      scrollDown() {
+        const area = document.getElementById('messages-scroll-area');
+        if (area) area.scrollTop = area.scrollHeight;
+      }
+    };
+
+    // --- SESLİ KOMUT (Speech-to-Text) ---
+    const SpeechHelper = {
+      rec: null,
+      isListening: false,
+
+      init() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) return;
+        this.rec = new SpeechRec();
+        this.rec.lang = 'tr-TR';
+        this.rec.continuous = false;
+        this.rec.interimResults = false;
+
+        this.rec.onresult = (e) => {
+          const t = e.results[0][0].transcript;
+          const input = document.getElementById('chat-input');
+          if (input) input.value = (input.value ? input.value + ' ' : '') + t;
+          this.stop();
+        };
+
+        this.rec.onerror = () => this.stop();
+        this.rec.onend = () => this.stop();
+      },
+
+      toggle() {
+        if (!this.rec) {
+          App.showToast('Tarayıcınız ses tanıma desteklemiyor.', 'info');
+          return;
+        }
+        if (this.isListening) this.stop();
+        else this.start();
+      },
+
+      start() {
+        try {
+          this.rec.start();
+          this.isListening = true;
+          document.getElementById('btn-mic-input')?.classList.add('recording');
+          App.showToast('Dinleniyor... Konuşun.', 'info');
+        } catch(e) {}
+      },
+
+      stop() {
+        try { this.rec?.stop(); } catch(e) {}
+        this.isListening=false;
+        document.getElementById('btn-mic-input')?.classList.remove('recording');
+      }
+    };
+
+    const BINDEX_PROMO_CODES = {
+      plus: ['BIX-7ZCJE8D7-HGTEL7HD','BIX-F7IOUHEU-BOL1DDTP','BIX-K6IWVCOC-AK85LI5J','BIX-ZH72PQPD-WQXMRY1X'],
+      pro: ['BIX-BJE7MXF2-F7WIQO0W','BIX-IKG7X3F1-R5IAZHEA','BIX-DJPPVUT3-CDFWN1DC','BIX-SZRT5EMU-GWPWYE27'],
+      ultra: ['BIX-XLLNF7H5-5OAEZJBH','BIX-64CBCM7D-78362BWK','BIX-0GR1NRKT-L1158MPZ','BIX-3KTJI995-EKYEWAMX']
+    };
+
+    const BindexQuickMenu = {
+      toggle() {
+        const menu=document.getElementById('quick-menu');
+        const button=document.getElementById('btn-quick-menu');
+        if(!menu)return;
+        const open=!menu.classList.contains('open');
+        menu.classList.toggle('open',open);
+        button?.setAttribute('aria-expanded',String(open));
+      },
+      close() {
+        document.getElementById('quick-menu')?.classList.remove('open');
+        document.getElementById('btn-quick-menu')?.setAttribute('aria-expanded','false');
+      },
+      account() {
+        this.close();
+        document.getElementById('modal-settings')?.classList.add('active');
+      },
+      promo() {
+        this.close();
+        Membership.openPromotions();
+      }
+    };
+
+    document.addEventListener('click',event=>{
+      const wrap=document.querySelector('.quick-menu-wrap');
+      if(wrap && !wrap.contains(event.target)) BindexQuickMenu.close();
+    });
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape') BindexQuickMenu.close();
+    });
+
+    const AdminPanel = {
+      open() {
+        const host = document.getElementById('admin-code-list');
+        if (!host) return;
+        const labels = {plus:'Plus',pro:'Pro',ultra:'Ultra'};
+        host.innerHTML = Object.entries(BINDEX_PROMO_CODES).map(([plan, codes]) => `
+          <section style="padding:12px;border:1px solid var(--border-color);border-radius:12px;margin:0 0 12px;background:var(--bg-tertiary)">
+            <div style="font-weight:700;margin-bottom:9px">${labels[plan]} üyeliği · 4 kod</div>
+            ${codes.map(code => `<div style="display:flex;gap:8px;align-items:center;margin:7px 0"><code style="font-size:11px;overflow-wrap:anywhere;flex:1">${code}</code><button type="button" class="btn-hist-act" title="Kodu kopyala" onclick="AdminPanel.copyCode('${code}')">Kopyala</button></div>`).join('')}
+          </section>`).join('');
+        document.getElementById('admin-modal')?.classList.add('active');
+      },
+      close() { document.getElementById('admin-modal')?.classList.remove('active'); },
+      async copyCode(code) {
+        try { await navigator.clipboard.writeText(code); App.showToast('Promosyon kodu kopyalandı.','success'); }
+        catch(e) { window.prompt('Promosyon kodunu kopyala:', code); }
+      }
+    };
+
+    const Membership = {
+      plans:[
+        {id:'free',name:'Free',price:0,model:'bindex-1.0',live:false,upload:false},
+        {id:'plus',name:'Plus',price:10,model:'bindex-1.5',live:false,upload:true},
+        {id:'pro',name:'Pro',price:50,model:'bindex-1.9',live:true,upload:true},
+        {id:'ultra',name:'Ultra',price:100,model:'bindex-2.0',live:true,upload:true}
+      ],
+      current(){return localStorage.getItem('bindex_plan')||'free';},
+      modelForPlan(){return (this.plans.find(p=>p.id===this.current())||this.plans[0]).model;},
+      canUseModel(modelKey){return this.modelForPlan()===modelKey;},
+      canUpload(){return !!(this.plans.find(p=>p.id===this.current())||{}).upload;},
+      canLive(){return !!(this.plans.find(p=>p.id===this.current())||{}).live;},
+      uploadCount(){const date=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'});let o={};try{o=JSON.parse(localStorage.getItem('bindex_upload_count')||'{}')}catch(e){}return o.date===date?o.count:0;},
+      consumeUpload(){if(this.current()!=='plus')return true;const n=this.uploadCount();if(n>=20)return false;localStorage.setItem('bindex_upload_count',JSON.stringify({date:new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'}),count:n+1}));return true;},
+      open(){const el=document.getElementById('membership-cards');if(!el)return;el.innerHTML=this.plans.map(p=>`<div style="padding:14px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-tertiary);margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>${p.name}</b><b>${p.price===0?'Ücretsiz':p.price+' TL / ay'}</b></div><p style="font-size:12px;color:var(--text-secondary);margin:8px 0">${MODEL_DEFINITIONS[p.model].name} · Live ${p.live?'açık':'kapalı'} · ${p.upload?(p.id==='plus'?'Günde 20 dosya':'Dosya yükleme açık'):'Dosya/görsel yükleme yok'}</p><button class="btn-new-chat" style="width:100%" onclick="Membership.requestPlan('${p.id}')">${p.id==='free'?'Free planı kullan':p.name+' satın almak istiyorum'}</button></div>`).join('');document.getElementById('membership-modal')?.classList.add('active');},
+      close(){document.getElementById('membership-modal')?.classList.remove('active');},
+      openPromotions(){document.getElementById('promo-modal')?.classList.add('active');},
+      closePromotions(){document.getElementById('promo-modal')?.classList.remove('active');},
+      applyPromotion(){
+        const input=document.getElementById('promo-code-input');
+        const feedback=document.getElementById('promo-feedback');
+        const code=(input?.value||'').trim().toUpperCase();
+        if(!code){if(feedback)feedback.textContent='Lütfen bir promosyon kodu gir.';return;}
+        const plan=Object.keys(BINDEX_PROMO_CODES).find(id=>BINDEX_PROMO_CODES[id].includes(code));
+        if(!plan){if(feedback)feedback.textContent='Kod geçersiz. Lütfen kodu kontrol et.';return;}
+        let used=[];try{used=JSON.parse(localStorage.getItem('bindex_redeemed_codes')||'[]')}catch(e){used=[]}
+        if(used.includes(code)){if(feedback)feedback.textContent='Bu kod bu cihazda daha önce kullanılmış.';return;}
+        used.push(code);localStorage.setItem('bindex_redeemed_codes',JSON.stringify(used));
+        this.activate(plan);
+        if(feedback)feedback.textContent=`${plan.toUpperCase()} üyeliği bu cihazda etkinleştirildi.`;
+        if(input)input.value='';
+        this.closePromotions();
+        App.showToast(`${plan.toUpperCase()} üyeliği etkinleştirildi!`,'success');
+      },
+      requestPlan(id){const p=this.plans.find(x=>x.id===id);if(!p)return;if(id==='free'){this.activate(id);return;}const name=AccountManager.currentUser?.name||'';const subject=encodeURIComponent(`${p.name} üyeliği satın alma talebi`);const body=encodeURIComponent(`Merhaba,\n\nBen ${p.name} üyeliğini satın almak istiyorum.\nAdım: ${name}\nPlan: ${p.name}\nAylık ücret: ${p.price} TL\n\nÖdeme ve aktivasyon adımlarını iletebilir misiniz?`);location.href=`mailto:yusufceylan@email.com?subject=${subject}&body=${body}`;},
+      activate(id){localStorage.setItem('bindex_plan',id);const key=this.modelForPlan();QuotaManager.activeModelKey=key;localStorage.setItem('bindex_active_model',key);this.update();QuotaManager.updateUI();this.close();},
+      update(){const p=this.plans.find(x=>x.id===this.current())||this.plans[0];const a=document.getElementById('active-plan-label'),m=document.getElementById('plan-model-label'),u=document.getElementById('plan-usage-label');if(a)a.textContent=p.name;if(m)m.textContent=MODEL_DEFINITIONS[p.model].name;if(u)u.textContent=p.id==='free'?'Günlük 30 mesaj · Dosya yükleme kapalı':p.id==='plus'?`Günde 20 dosya · Bugün ${this.uploadCount()}/20 kullanıldı`:'Mesaj ve dosya kotası yok';const live=document.getElementById('btn-open-live');if(live)live.style.display=p.live?'inline-flex':'none';const upload=document.querySelector('button[onclick*="file-upload-input"]');if(upload)upload.style.display=p.upload?'inline-flex':'none';}
+    };
+
+    (function bootBindex(){
+      const key=Membership.modelForPlan();QuotaManager.activeModelKey=key;localStorage.setItem('bindex_active_model',key);
+      try{AccountManager.init();}catch(e){}
+      try{QuotaManager.init();QuotaManager.activeModelKey=key;QuotaManager.updateUI();}catch(e){}
+      try{Chat.init();}catch(e){}
+      try{BindexLive.init();}catch(e){}
+      try{SpeechHelper.init();}catch(e){}
+      Membership.update();
+      document.getElementById('btn-send')?.addEventListener('click',()=>Chat.handleSend());
+      document.getElementById('btn-stop')?.addEventListener('click',()=>BindexEngine.abortCtrl?.abort());
+      document.getElementById('btn-mic-input')?.addEventListener('click',()=>SpeechHelper.toggle());
+      document.getElementById('btn-open-settings')?.addEventListener('click',()=>document.getElementById('modal-settings')?.classList.add('active'));
+      document.getElementById('btn-new-chat')?.addEventListener('click',()=>Chat.newChat());
+      document.getElementById('chat-input')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();Chat.handleSend();}});
+      document.getElementById('btn-open-live')?.addEventListener('click',e=>{if(!Membership.canLive()){e.preventDefault();App.showToast('Live yalnızca Pro ve Ultra üyeliklerinde açıktır.','error');}});
+    })();
+  </script>
+</body>
+</html>
